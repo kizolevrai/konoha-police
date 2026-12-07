@@ -102,7 +102,7 @@ function seed(){
   ...L(7,'Aiku Amano,Akihiro Aragawa,Akira Kuro,Aretsu Shinome,Haruki Aizawa,Kagetsu Hayate,Kioto Kori,Kosie Akato,Koza Shinome,Kuro Kasumi,Miwako H. Kurayami,Muko Jin,Raijin Kurokawa,Raizen Kuroda,Samori Ikeda,Shugo Amano,Toya Toshiki,Yùu Hoshikawa,Zanka Kasumi,Zhen Hyuga'),
   ...L(8,'Akahiro Okazu,Asaki Gomon,Ashiiro Aesaki,Ashura Uchiha,Azo Ento,Jin Seiji,Kyozen Takero,Raizen Kuroda,Yuki Amar,Zuto Kyo')];
  ag.find(a=>a.nom=='Haruki Aizawa').av=2;
- return{ag,logs:[],cer:[],cp:{done:{}},us:[{pseudo:'admin',code:'admin1234',rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
+ return{ag,logs:[],cer:[],cp:{done:{}},us:[{pseudo:'admin',code:'admin1234',must:true,rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
   pr:[{per:'22/11-27/11',b:1390500,t:25,tot:610750,re:779750,ags:[],hg:[['Commandant',136456],['Lieutenant',116963],['Sergent',51983],['Coordinateur',38988]]}]};
 }
 const norm=s=>{delete s.cv;s.cer=s.cer||[];s.cp=s.cp||{done:{}};s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
@@ -128,7 +128,14 @@ function loginView(){$('app').innerHTML=`<div id=lg class=pn><div class=br style
  $('lc').onkeydown=e=>{if(e.key=='Enter')login()}}
 function login(){const p=$('lp').value.trim().toLowerCase(),c=$('lc').value;
  const u=S.us.find(u=>u.pseudo.toLowerCase()==p&&u.code==c);
- if(!u)return $('le').textContent='Pseudo ou code incorrect.';me=u;pv=null;tab='dash';try{localStorage.setItem('kses',u.pseudo)}catch(e){}R()}
+ if(!u)return $('le').textContent='Pseudo ou code incorrect.';me=u;pv=null;tab='dash';try{localStorage.setItem('kses',u.pseudo)}catch(e){}u.must?pwView():R()}
+function pwView(){$('app').innerHTML=`<div id=lg class=pn><div class=br style="margin-bottom:1rem"><span class=mo>KONOHA</span><b>Commandement</b></div><h3>Choisis ton code d'accès</h3><p class=mu>Première connexion : remplace le code reçu par un code personnel.</p>
+ <input id=n1 type=password placeholder="Nouveau code" autocomplete=new-password><input id=n2 type=password placeholder="Confirmer le code" autocomplete=new-password>
+ <button class=pri onclick=pwSave() style="width:100%;margin-top:.4rem">Valider</button><p id=le class=mu></p><button onclick=logout() style="width:100%">Quitter</button></div>`;
+ $('n2').onkeydown=e=>{if(e.key=='Enter')pwSave()}}
+function pwSave(){const a=$('n1').value,b=$('n2').value,e=$('le');
+ if(a.length<4)return e.textContent='4 caractères minimum.';if(a!=b)return e.textContent='Les deux codes ne correspondent pas.';
+ if(a==me.code)return e.textContent='Choisis un code différent de l\'actuel.';me.code=a;me.must=false;persist();R()}
 function logout(){me=null;try{localStorage.removeItem('kses')}catch(e){}loginView()}
 
 function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
@@ -180,8 +187,9 @@ logs(){return`<div class=pn>${logTable(S.logs.slice().reverse())}</div>`},
 acc(){return`<div class=pn><p class=mu style="margin-top:0">Enregistrer un pseudo existant met à jour son code, son rang et ses onglets.</p><div class=fr>
  <label>Pseudo<input id=up></label><label>Code d'accès<input id=uc></label><label>Rang<select id=ur>${go_(3,1)}</select></label></div>
  <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc'&&k!='cer').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
+ <div class=row><label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=um checked style="width:auto">Forcer le changement de code à la première connexion</label></div>
  <div class=row><button class=pri onclick=addUs()>Enregistrer l'accès</button></div></div>
- <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${esc(u.pseudo)}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.sup||u.rang==1?'<span class=ch>Tous les onglets</span>':u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
+ <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${esc(u.pseudo)}${u.must?' <span class=ch>code à changer</span>':''}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.sup||u.rang==1?'<span class=ch>Tous les onglets</span>':u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
 };
 
 function logTable(L){return`<div class=w><table><thead><tr><th>Date & Heure<th>Agent<th>Ancien grade<th>Nouveau grade<th>Action<th>Auteur / Motif</thead><tbody>${L.map(l=>`<tr><td class=mo>${l.t}<td>${esc(l.ag)}<td>${esc(l.o)}<td>${esc(l.n)}<td><span class=ch>${esc(l.ty)}</span><td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucune entrée.'}</tbody></table></div>`}
@@ -257,10 +265,10 @@ function cpCopy(){const t=$('ct');t.select();try{navigator.clipboard.writeText(t
 function doClose(){const d=cerData();S.cer.push({ts:Date.now(),by:me.pseudo,n:d.L.length,p:d.P.length});S.cp.done={};cc=0;persist();R()}
 function addUs(){const p=$('up').value.trim(),c=$('uc').value;if(!p||!c)return;
  const tabs=Object.keys(TABS).filter(k=>k!='acc'&&k!='cer'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
- if(u&&u.sup&&!me.sup)return;if(u){u.code=c;u.rang=+$('ur').value;u.tabs=tabs}else S.us.push({pseudo:p,code:c,rang:+$('ur').value,sup:false,tabs});
+ if(u&&u.sup&&!me.sup)return;if(u){u.code=c;u.must=$('um').checked;u.rang=+$('ur').value;u.tabs=tabs}else S.us.push({pseudo:p,code:c,rang:+$('ur').value,sup:false,must:$('um').checked,tabs});
  persist();R()}
 function delUs(p){S.us=S.us.filter(u=>u.pseudo!=p);persist();R()}
 
 load().then(s=>{S=s;let p=null;try{p=localStorage.getItem('kses')}catch(e){}
- const u=p&&S.us.find(x=>x.pseudo==p);if(u){me=u;R()}else loginView()});
+ const u=p&&S.us.find(x=>x.pseudo==p);if(u){me=u;u.must?pwView():R()}else loginView()});
 </script></body></html>
