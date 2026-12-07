@@ -119,7 +119,8 @@ function toast(){const e=document.createElement('div');e.className='ts';e.textCo
 const persist=async()=>{toast();await save()};
 const sv=()=>{clearTimeout(tm);tm=setTimeout(save,600)};
 const log=(ag,o,n,t,by)=>S.logs.push({t:new Date().toLocaleString('fr-FR'),ag,o,n,ty:t,by});
-const V=()=>pv!=null?{pseudo:me.pseudo,rang:pv,sup:false,tabs:Object.keys(TABS).filter(t=>t!='acc')}:me.sup?{...me,rang:0,tabs:Object.keys(TABS)}:me;
+const ALL=()=>Object.keys(TABS);
+const V=()=>pv!=null?{pseudo:me.pseudo,rang:pv==1?0:pv,rk:pv,sup:false,tabs:pv==1?ALL():ALL().filter(t=>t!='acc')}:(me.sup||me.rang==1)?{...me,rang:0,rk:me.rang,tabs:ALL()}:me;
 
 function loginView(){$('app').innerHTML=`<div id=lg class=pn><div class=br style="margin-bottom:1rem"><span class=mo>KONOHA</span><b>Commandement</b></div><p class=mu>Police de Konoha · accès réservé</p>
 <input id=lp placeholder="Pseudo" autocomplete=username><input id=lc type=password placeholder="Code d'accès" autocomplete=current-password>
@@ -133,7 +134,7 @@ function logout(){me=null;loginView()}
 function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
  $('app').innerHTML=`<div class=app><aside><div class=br><span class=mo>KONOHA</span><b>Commandement</b></div>
  <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
- <div class=us><span>${esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
+ <div class=us><span>${esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rk||v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
  ${me.sup?`<select onchange="pv=this.value===''?null:+this.value;R()" title="Aperçu du rôle"><option value="">Aperçu : Super-Admin</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${pv==i+1?' selected':''}>Aperçu : ${g}</option>`).join('')}</select>`:''}
  <button onclick=logout()>Quitter</button></div></aside>
  <main class="${fx?'fx':''}"><h2>${TABS[tab]}</h2>${VW[tab]()}</main></div>`;
@@ -167,7 +168,7 @@ acc(){return`<div class=pn><p class=mu style="margin-top:0">Enregistrer un pseud
  <label>Pseudo<input id=up></label><label>Code d'accès<input id=uc></label><label>Rang<select id=ur>${go_(3,1)}</select></label></div>
  <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
  <div class=row><button class=pri onclick=addUs()>Enregistrer l'accès</button></div></div>
- <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${esc(u.pseudo)}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
+ <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${esc(u.pseudo)}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.sup||u.rang==1?'<span class=ch>Tous les onglets</span>':u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
 };
 
 function logTable(L){return`<div class=w><table><thead><tr><th>Date & Heure<th>Agent<th>Ancien grade<th>Nouveau grade<th>Action<th>Auteur / Motif</thead><tbody>${L.map(l=>`<tr><td class=mo>${l.t}<td>${esc(l.ag)}<td>${esc(l.o)}<td>${esc(l.n)}<td><span class=ch>${esc(l.ty)}</span><td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucune entrée.'}</tbody></table></div>`}
@@ -225,7 +226,7 @@ function archPr(){const d=S.pd,c=pc();S.pr.push({per:d.per||'—',b:c.b,t:d.t,to
 
 function addUs(){const p=$('up').value.trim(),c=$('uc').value;if(!p||!c)return;
  const tabs=Object.keys(TABS).filter(k=>k!='acc'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
- if(u){u.code=c;u.rang=+$('ur').value;u.tabs=tabs}else S.us.push({pseudo:p,code:c,rang:+$('ur').value,sup:false,tabs});
+ if(u&&u.sup&&!me.sup)return;if(u){u.code=c;u.rang=+$('ur').value;u.tabs=tabs}else S.us.push({pseudo:p,code:c,rang:+$('ur').value,sup:false,tabs});
  persist();R()}
 function delUs(p){S.us=S.us.filter(u=>u.pseudo!=p);persist();R()}
 
