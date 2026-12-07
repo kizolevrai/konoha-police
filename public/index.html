@@ -44,7 +44,8 @@ th{color:var(--mu);font-weight:500;font-size:.78rem}tbody tr:hover{background:va
 td input{width:100%;min-width:90px}
 .ch{display:inline-block;padding:.12rem .55rem;border:1px solid var(--ln);border-radius:99px;font-size:.76rem;margin:.1rem .2rem .1rem 0;color:var(--mu)}
 .ch.r{border-color:#6a2d25;color:#ff9d8d}
-.gc{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem}.gc::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.gc{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem}.gc::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);border:1px solid rgba(255,255,255,.35)}
+.nm{display:inline-block;padding:.1rem .6rem;border-radius:6px;background:var(--bg);color:var(--fg);font-weight:600;border:1px solid rgba(255,255,255,.22)}
 .split{display:grid;grid-template-columns:minmax(250px,350px) 1fr;gap:1rem;align-items:start}
 .ml{max-height:68vh;overflow-y:auto;margin-top:.6rem;display:flex;flex-direction:column;gap:2px}
 .gh{font-size:.72rem;color:var(--mu);margin:.7rem 0 .2rem;letter-spacing:.08em}
@@ -72,7 +73,7 @@ td input{width:100%;min-width:90px}
 <div id="app"></div>
 <script>
 const G=[null,'Commandant','Lieutenant','Sergent','Coordinateur',"Chef d'Unité",'Patrouilleur','Sentinelle','Auxiliaire'];
-const GC=[0,'#ff6a4d','#f2b84b','#4fd1a1','#5aa9ff','#9b8cff','#8693a3','#6b7686','#566070'];
+const GC=[0,'#000000','#8E7CC3','#1155CC','#3D85C6','#CC0000','#DF6666','#E69138','#999999'];
 const SS=['Recrutement & Formation','Enquête','U.I.C'];
 const AV=['0 - Aucun rappel','1 - Avertissement verbal','2 - Blâme','3 - Mise à Pied'];
 const PS=['OK','À faire','—'];
@@ -83,6 +84,9 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const today=()=>new Date().toISOString().slice(0,10);
 const ry=n=>Number(n||0).toLocaleString('fr-FR')+' Ryo';
 const gc=g=>`<span class=gc style="--c:${GC[g]}">${G[g]}</span>`;
+const TC=[0,'#fff','#111','#fff','#fff','#fff','#111','#111','#111'];
+const nm=(n,g)=>g?`<span class=nm style="--bg:${GC[g]};--fg:${TC[g]}">${esc(n)}</span>`:esc(n);
+const lg=l=>{const i=G.indexOf(l.n);if(i>0)return i;const a=S.ag.find(x=>x.nom==l.ag);return a?a.g:0};
 const so=(a,v)=>a.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('');
 const io=(a,v)=>a.map((x,i)=>`<option value="${i}"${i==v?' selected':''}>${esc(x)}</option>`).join('');
 const go_=(v,min)=>{let h='';for(let g=min;g<=8;g++)h+=`<option value="${g}"${g==v?' selected':''}>${G[g]}</option>`;return h};
@@ -141,7 +145,7 @@ function logout(){me=null;try{localStorage.removeItem('kses')}catch(e){}loginVie
 function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
  $('app').innerHTML=`<div class=app><aside><div class=br><span class=mo>KONOHA</span><b>Commandement</b></div>
  <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;cc=0;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
- <div class=us><span>${esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rk||v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
+ <div class=us><span>${v.rk||v.rang?nm(me.pseudo,v.rk||v.rang):esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rk||v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
  ${me.sup?`<select onchange="pv=this.value===''?null:+this.value;R()" title="Aperçu du rôle"><option value="">Aperçu : Super-Admin</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${pv==i+1?' selected':''}>Aperçu : ${g}</option>`).join('')}</select>`:''}
  <button onclick=logout()>Quitter</button></div></aside>
  <main class="${fx?'fx':''}"><h2>${TABS[tab]}</h2>${VW[tab]()}</main></div>`;
@@ -175,7 +179,7 @@ cer(){const d=cerData(),dn=k=>!!S.cp.done[k],f=t=>new Date(t).toLocaleDateString
  return`<p class=mu style="margin-top:-.6rem">Réservé aux Commandants · période depuis ${d.last?'la dernière cérémonie ('+f(d.last)+')':'le début'}.</p>
  <div class=gr><div class="k ac"><b>${np}</b><span>Promotions</span></div><div class=k><b>${d.L.length-np}</b><span>Rétrogradations</span></div><div class=k><b>${d.P.length}</b><span>Primes finalisées</span></div><div class=k><b>${ok}/${all.length}</b><span>Éléments annoncés</span></div></div>
  <div class=pn><h3>Montées en grade de la période</h3><div class=w><table><thead><tr><th>Annoncé<th>Agent<th>Changement<th>Type<th>Date<th>Auteur / Motif</thead><tbody>
- ${d.L.map(l=>`<tr><td>${tk(l.k)}<td>${esc(l.ag)}<td>${esc(l.o)} → ${esc(l.n)}<td><span class=ch>${l.ty}</span><td class=mo>${l.t}<td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucun mouvement depuis la dernière cérémonie.'}</tbody></table></div></div>
+ ${d.L.map(l=>`<tr><td>${tk(l.k)}<td>${nm(l.ag,lg(l))}<td>${esc(l.o)} → ${esc(l.n)}<td><span class=ch>${l.ty}</span><td class=mo>${l.t}<td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucun mouvement depuis la dernière cérémonie.'}</tbody></table></div></div>
  <div class=pn><h3>Primes finalisées</h3><div class=w><table><thead><tr><th>Annoncé<th>Période<th>Budget<th>Taux<th>Total agents<th>Reste gestion<th>Détail agents<th>Répartition HG</thead><tbody>
  ${d.P.map(p=>`<tr><td>${tk(p.k)}<td>${esc(p.per)}<td>${ry(p.b)}<td>${p.t}%<td>${ry(p.tot)}<td>${ry(p.re)}<td>${(p.ags||[]).map(a=>`<span class=ch>${esc(a.n||'—')} · ${ry(a.r)}</span>`).join('')||'—'}<td>${p.hg.map(h=>`<span class=ch>${h[0]} · ${ry(h[1])}</span>`).join('')}`).join('')||'<tr><td colspan=8 class=mu>Aucune prime finalisée sur la période.'}</tbody></table></div></div>
  <div class=pn><h3>Texte récapitulatif</h3><textarea id=ct readonly rows=14 style="width:100%;font-family:'JetBrains Mono',monospace;font-size:.8rem">${esc(cerText(d))}</textarea>
@@ -189,10 +193,10 @@ acc(){return`<div class=pn><p class=mu style="margin-top:0">Enregistrer un pseud
  <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc'&&k!='cer').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
  <div class=row><label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=um checked style="width:auto">Forcer le changement de code à la première connexion</label></div>
  <div class=row><button class=pri onclick=addUs()>Enregistrer l'accès</button></div></div>
- <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${esc(u.pseudo)}${u.must?' <span class=ch>code à changer</span>':''}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.sup||u.rang==1?'<span class=ch>Tous les onglets</span>':u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
+ <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${u.sup?esc(u.pseudo):nm(u.pseudo,u.rang)}${u.must?' <span class=ch>code à changer</span>':''}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.sup||u.rang==1?'<span class=ch>Tous les onglets</span>':u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
 };
 
-function logTable(L){return`<div class=w><table><thead><tr><th>Date & Heure<th>Agent<th>Ancien grade<th>Nouveau grade<th>Action<th>Auteur / Motif</thead><tbody>${L.map(l=>`<tr><td class=mo>${l.t}<td>${esc(l.ag)}<td>${esc(l.o)}<td>${esc(l.n)}<td><span class=ch>${esc(l.ty)}</span><td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucune entrée.'}</tbody></table></div>`}
+function logTable(L){return`<div class=w><table><thead><tr><th>Date & Heure<th>Agent<th>Ancien grade<th>Nouveau grade<th>Action<th>Auteur / Motif</thead><tbody>${L.map(l=>`<tr><td class=mo>${l.t}<td>${nm(l.ag,lg(l))}<td>${esc(l.o)}<td>${esc(l.n)}<td><span class=ch>${esc(l.ty)}</span><td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucune entrée.'}</tbody></table></div>`}
 
 function recForm(){const a=edit||{nom:'',g:8,ss:[],d:today(),av:0,psy:'—',fo:'—',c:''};
  return`<div class=pn><h3>${edit&&edit.id?'Modifier l\'agent':'Ajouter un agent'}</h3><div class=fr>
@@ -204,7 +208,7 @@ function recForm(){const a=edit||{nom:'',g:8,ss:[],d:today(),av:0,psy:'—',fo:'
  <button class=pri onclick=saveAg()>Enregistrer</button>${edit?'<button onclick="edit=null;R()">Annuler</button>':''}</div></div>`}
 function fillRec(){const q=F.q.toLowerCase();
  $('rt').innerHTML=S.ag.filter(a=>(!q||a.nom.toLowerCase().includes(q))&&(!F.g||a.g==F.g)&&(!F.s||a.ss.includes(F.s))).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom))
- .map(a=>`<tr><td>${esc(a.nom)}<td>${gc(a.g)}<td>${a.ss.map(s=>`<span class=ch>${s}</span>`).join('')}<td class=mo>${a.d||'—'}<td><span class="ch${a.av?' r':''}">${AV[a.av]}</span><td>${a.psy}<td>${a.fo}<td>${esc(a.c)}<td><button onclick="editAg('${a.id}')">Modifier</button>`).join('')}
+ .map(a=>`<tr><td>${nm(a.nom,a.g)}<td>${gc(a.g)}<td>${a.ss.map(s=>`<span class=ch>${s}</span>`).join('')}<td class=mo>${a.d||'—'}<td><span class="ch${a.av?' r':''}">${AV[a.av]}</span><td>${a.psy}<td>${a.fo}<td>${esc(a.c)}<td><button onclick="editAg('${a.id}')">Modifier</button>`).join('')}
 function editAg(id){edit=S.ag.find(a=>a.id==id);R();scrollTo(0,0)}
 function saveAg(){const n=$('fn').value.trim();if(!n)return;
  const o={nom:n,g:+$('fg').value,ss:SS.filter((s,i)=>$('fs'+i).checked),d:$('fd').value,av:+$('fa').value,psy:$('fp').value,fo:$('ff').value,c:$('fc').value};
@@ -216,14 +220,14 @@ function saveAg(){const n=$('fn').value.trim();if(!n)return;
 function fillMon(){const R0=V().rang,q=mq.toLowerCase();let h='',last=0;
  S.ag.filter(a=>a.g>R0&&(!q||a.nom.toLowerCase().includes(q))).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom)).forEach(a=>{
   if(a.g!=last){last=a.g;h+=`<div class="gh mo">${G[a.g].toUpperCase()}</div>`}
-  h+=`<button class="ag${sel==a.id?' on':''}" onclick="pick('${a.id}')"><span>${esc(a.nom)}</span><span title="Psy · Formation"><i class="dot${a.psy=='OK'?'':' o'}"></i><i class="dot${a.fo=='OK'?'':' o'}"></i></span></button>`});
+  h+=`<button class="ag${sel==a.id?' on':''}" onclick="pick('${a.id}')"><span>${nm(a.nom,a.g)}</span><span title="Psy · Formation"><i class="dot${a.psy=='OK'?'':' o'}"></i><i class="dot${a.fo=='OK'?'':' o'}"></i></span></button>`});
  $('ml').innerHTML=h||'<p class=mu>Aucun agent.</p>'}
 function pick(id){sel=id;tg=null;fillMon();drawDt()}
 function drawDt(){const el=$('dt'),a=S.ag.find(x=>x.id==sel),R0=V().rang;
  if(!a||a.g<=R0){el.innerHTML='<p class=mu style="margin:0">Choisis un agent dans la liste pour le promouvoir ou le rétrograder.</p>';return}
  const t=tg??a.g;let lad='';
  for(let g=1;g<=8;g++)lad+=`<button class="st${g==a.g?' cur':''}${g==t&&t!=a.g?' tg':''}" ${R0&&g<=R0?'disabled':''} onclick="setTg(${g})"><em>${g}</em>${G[g]}<small>${g==a.g?'actuel':''}</small></button>`;
- el.innerHTML=`<div class=dh><h3>${esc(a.nom)}</h3>${gc(a.g)}</div>
+ el.innerHTML=`<div class=dh><h3>${nm(a.nom,a.g)}</h3>${gc(a.g)}</div>
  <div class=row style="margin-top:.5rem"><span class=ch>Test Psy · ${a.psy}</span><span class=ch>Formation Aux. · ${a.fo}</span><span class="ch${a.av?' r':''}">${AV[a.av]}</span><span class=ch>Entrée · ${a.d||'—'}</span></div>
  <div class=lb>Grade visé</div><div class=lad>${lad}</div>
  <div class="dir ${t<a.g?'up':t>a.g?'dn':''}">${G[a.g]} → ${G[t]}${t<a.g?' · Promotion':t>a.g?' · Rétrogradation':''}</div>
