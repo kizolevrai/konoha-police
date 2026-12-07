@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commandement Konoha</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a1d22;--pn:#23272e;--ln:#363c47;--tx:#e8e4da;--mu:#9aa1ad;--rd:#a3262b;--gd:#cfa73a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 420px at 85% -10%,#3a1618 0,transparent 70%),radial-gradient(700px 400px at -10% 110%,#2a2410 0,transparent 70%),var(--bg);background-attachment:fixed;color:var(--tx);font:15px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em;margin:.2em 0 .5em;font-weight:600}
+h1{font-size:1.5rem;color:var(--gd)}h2{font-size:1.5rem}h3{font-size:1.15rem;color:var(--gd)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.7rem 1rem;background:rgba(16,18,22,.84);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);box-shadow:0 1px 0 var(--rd),0 8px 24px rgba(0,0,0,.35)}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#101216;z-index:30}
+nav{display:flex;flex-wrap:wrap;gap:.3rem;flex:1}
+button,select,input,textarea{font:inherit;color:var(--tx);background:#2b303a;border:1px solid var(--ln);border-radius:5px;padding:.4rem .6rem}
+button,select,input,textarea{transition:border-color .18s,background .18s,box-shadow .18s,transform .12s}button{cursor:pointer}button:hover{border-color:var(--gd);background:#343a46}button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gd);outline-offset:1px}
+nav button{border-radius:99px;padding:.35rem .9rem;background:transparent;border-color:transparent;color:var(--mu)}nav button:hover{color:var(--tx);background:#2b303a}nav button.on{background:linear-gradient(135deg,#b32a30,#7d1c20);border-color:#c0393f;color:#fff;box-shadow:0 2px 12px rgba(163,38,43,.45)}
+.pri{background:var(--rd);border-color:var(--rd)}.dng{border-color:#7a2a2d;color:#e59a9d}
+main{padding:1rem;max-width:1200px;margin:auto}.fx{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.ts{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gd);color:#1a1d22;padding:.5rem 1.1rem;border-radius:99px;font-weight:600;z-index:50;animation:tin .25s ease-out,tout .3s 1.5s forwards}@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}@keyframes tout{to{opacity:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pn{background:linear-gradient(180deg,#282c34,#21252c);border:1px solid var(--ln);border-radius:12px;padding:1.1rem;margin-bottom:1rem;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.k{background:#1c1f25;border-left:3px solid var(--rd);padding:.7rem .9rem;border-radius:8px;transition:transform .18s,border-color .18s}.k:hover{transform:translateY(-2px);border-color:var(--gd)}
+.k b{display:block;font:600 2rem "Barlow Condensed",sans-serif;color:var(--gd)}.k span{color:var(--mu);font-size:.85rem}
+.fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;align-items:end}
+label{display:flex;flex-direction:column;gap:.2rem;color:var(--mu);font-size:.85rem}
+label input,label select,label textarea{width:100%}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}tbody tr{transition:background .15s}tbody tr:hover{background:#2a2f38}
+th,td{padding:.45rem .6rem;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle}
+th{color:var(--gd);font-weight:600;font-size:.85rem;background:#1d2026}
+.b{display:inline-block;padding:.1rem .5rem;border-radius:99px;font-size:.78rem;background:#33384a;margin:.1rem}
+.b.r{background:#5a1c1f}.b.g{background:#4d4118;color:#f0d878}
+.mu{color:var(--mu)}.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+#lg{max-width:340px;margin:12vh auto;text-align:center;animation:in .5s ease-out}#lg h1{font-size:2.2rem}#lg input{width:100%;margin:.3rem 0}
+</style></head><body>
+<div id="app"></div>
+<script>
+const G=[null,'Commandant','Lieutenant','Sergent','Coordinateur',"Chef d'Unité",'Patrouilleur','Sentinelle','Auxiliaire'];
+const SS=['Recrutement & Formation','Enquête','U.I.C'];
+const AV=['0 - Aucun rappel','1 - Avertissement verbal','2 - Blâme','3 - Mise à Pied'];
+const PS=['OK','À faire','—'];
+const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',conv:'Convocations',prim:'Primes',logs:'Logs',acc:'Gestion des accès'};
+const HG=[[1,17.5],[2,15],[3,100/15],[4,5]];
+const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const ry=n=>Number(n).toLocaleString('fr-FR')+' Ryo';
+const so=(a,v)=>a.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('');
+const io=(a,v)=>a.map((x,i)=>`<option value="${i}"${i==v?' selected':''}>${esc(x)}</option>`).join('');
+const go_=(v,min)=>{let h='';for(let g=min;g<=8;g++)h+=`<option value="${g}"${g==v?' selected':''}>${G[g]}</option>`;return h};
+let S,me,pv=null,tab='dash',mode='local',F={q:'',g:'',s:''},edit=null,fx=0;
+
+function seed(){
+ const A=(g,n,s='',d='',ok=1,av=0)=>({id:uid(),nom:n,g,ss:s?s.split('|'):[],d,av,psy:ok?'OK':'—',fo:ok?'OK':'—',c:''});
+ const L=(g,names,ok=0,av=0)=>names.split(',').map(n=>A(g,n.trim(),'','',ok,av));
+ const ag=[
+  A(1,'Higashi Otsume','Recrutement & Formation|Enquête|U.I.C','2026-09-01'),A(1,'Yora Uchiha','U.I.C','2026-10-02'),
+  A(2,'Sadama Otogetsu','Enquête','2026-08-25'),A(2,'Soma Shinkage','Enquête','2026-08-25'),
+  A(3,'Akira Aozora','Recrutement & Formation','2026-09-08'),A(3,'Ido Midokumi','','2026-09-22'),A(3,'Ryuzen Takero'),
+  A(4,'Saku Shiraishi','','2026-09-29'),A(4,'Saori Nimura','U.I.C|Recrutement & Formation','2026-09-22'),A(4,'Torishin Otogetsu','','2026-10-19'),
+  A(5,'Ryuken Tanaka','','2026-09-29'),A(5,'Takuma Sendo','','2026-10-06'),
+  ...L(6,'Aki Tensho,Ashina Kama,Kamate Zareki,Kin Raijin,Koya Amatsugi,Kyosuke Honjo,Ogata Tanaka,Sadae Otogetsu,Seizo Kasumi,Senra Akane,Shikanoin Takaharu,Takatou Shiraniku,Takeshi Joban,Takumi Aizawa'),
+  ...L(7,'Aiku Amano,Akihiro Aragawa,Akira Kuro,Aretsu Shinome,Haruki Aizawa,Kagetsu Hayate,Kioto Kori,Kosie Akato,Koza Shinome,Kuro Kasumi,Miwako H. Kurayami,Muko Jin,Raijin Kurokawa,Raizen Kuroda,Samori Ikeda,Shugo Amano,Toya Toshiki,Yùu Hoshikawa,Zanka Kasumi,Zhen Hyuga'),
+  ...L(8,'Akahiro Okazu,Asaki Gomon,Ashiiro Aesaki,Ashura Uchiha,Azo Ento,Jin Seiji,Kyozen Takero,Raizen Kuroda,Yuki Amar,Zuto Kyo')];
+ ag.find(a=>a.nom=='Haruki Aizawa').av=2;
+ return{ag,cv:[],logs:[],us:[{pseudo:'admin',code:'admin1234',rang:0,sup:true,tabs:Object.keys(TABS)}],
+  pr:[{per:'22/11-27/11',b:1390500,t:25,tot:610750,re:779750,hg:[['Commandant',136456],['Lieutenant',116963],['Sergent',51983],['Coordinateur',38988]]}]};
+}
+async function load(){
+ try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();mode='netlify';if(j&&j.ag)return j;return seed()}}catch(e){}
+ try{const l=localStorage.getItem('konoha');if(l)return JSON.parse(l)}catch(e){}
+ return seed();
+}
+async function save(){
+ try{localStorage.setItem('konoha',JSON.stringify(S))}catch(e){}
+ if(mode=='netlify')try{await fetch('/.netlify/functions/data',{method:'POST',body:JSON.stringify(S)})}catch(e){}
+}
+const log=(ag,o,n,t,by)=>S.logs.push({t:new Date().toLocaleString('fr-FR'),ag,o,n,ty:t,by});
+const V=()=>pv!=null?{pseudo:me.pseudo,rang:pv,sup:false,tabs:Object.keys(TABS).filter(t=>t!='acc')}:me.sup?{...me,rang:0,tabs:Object.keys(TABS)}:me;
+
+function loginView(){$('app').innerHTML=`<div id=lg class=pn><h1>Commandement Konoha</h1><p class=mu>Police de Konoha · accès réservé</p>
+<input id=lp placeholder="Pseudo" autocomplete=username><input id=lc type=password placeholder="Code d'accès" autocomplete=current-password>
+<button class=pri onclick=login() style="width:100%">Se connecter</button><p id=le class=mu></p></div>`;
+ $('lc').onkeydown=e=>{if(e.key=='Enter')login()}}
+function login(){const p=$('lp').value.trim().toLowerCase(),c=$('lc').value;
+ const u=S.us.find(u=>u.pseudo.toLowerCase()==p&&u.code==c);
+ if(!u)return $('le').textContent='Pseudo ou code incorrect.';me=u;pv=null;tab='dash';R()}
+function logout(){me=null;loginView()}
+
+function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
+ $('app').innerHTML=`<header><h1>Commandement Konoha</h1><nav>${v.tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;R()">${TABS[t]}</button>`).join('')}</nav>
+ <span class=mu>${esc(me.pseudo)} · ${v.sup?'Super-Admin':G[v.rang]}${pv!=null?' (aperçu)':''} · ${mode=='netlify'?'sync Netlify':'local'}</span>
+ ${me.sup?`<select onchange="pv=this.value===''?null:+this.value;R()" title="Aperçu du rôle"><option value="">Aperçu : Super-Admin</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${pv==i+1?' selected':''}>Aperçu : ${g}</option>`).join('')}</select>`:''}
+ <button onclick=logout()>Quitter</button></header><main class="${fx?'fx':''}">${VW[tab]()}</main>`;
+ fx=0;if(tab=='rec')fillRec();if(tab=='prim')pcalc()}
+const persist=async()=>{toast();await save()};
+function toast(){const e=document.createElement('div');e.className='ts';e.textContent='Enregistré';document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}
+
+const VW={
+dash(){const n=g=>S.ag.filter(a=>a.g==g).length,cp=S.cv.filter(c=>!c.arch).length;
+ return`<div class=pn><h2>Effectif</h2><div class=gr><div class=k><b>${S.ag.length}</b><span>Effectif total</span></div><div class=k><b>${cp}</b><span>Convocations en attente</span></div>
+ ${SS.map(s=>`<div class=k><b>${S.ag.filter(a=>a.ss.includes(s)).length}</b><span>${s}</span></div>`).join('')}</div></div>
+ <div class=pn><h3>Répartition par grade</h3><div class=gr>${G.slice(1).map((g,i)=>`<div class=k><b>${n(i+1)}</b><span>${g}</span></div>`).join('')}</div></div>
+ <div class=pn><h3>Historique récent</h3>${logTable(S.logs.slice(-6).reverse())}</div>`},
+rec(){return recForm()+`<div class=pn><h3>Agents</h3><div class=row>
+ <input id=q placeholder="Rechercher un nom" value="${esc(F.q)}" oninput="F.q=this.value;fillRec()">
+ <select onchange="F.g=this.value;fillRec()"><option value="">Tous les grades</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${F.g==i+1?' selected':''}>${g}</option>`).join('')}</select>
+ <select onchange="F.s=this.value;fillRec()"><option value="">Toutes sous-sections</option>${so(SS,F.s)}</select></div>
+ <div class=w><table><thead><tr><th>Nom<th>Grade<th>Sous-section<th>Entrée<th>Avert.<th>Test Psy<th>Form. Aux.<th>Commentaires<th></thead><tbody id=rt></tbody></table></div></div>`},
+mon(){const R0=V().rang,L=S.ag.filter(a=>a.g>R0).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom));
+ return`<div class=pn><h2>Montées en grade</h2><p class=mu>${R0?`Vous voyez uniquement les grades inférieurs à ${G[R0]}.`:'Vue complète.'}</p><div class=w><table><thead><tr><th>Nom<th>Grade actuel<th>Grade visé<th>Psy<th>Form.<th>Date<th>Motif / commentaire<th></thead><tbody>
+ ${L.map(a=>`<tr><td>${esc(a.nom)}<td>${G[a.g]}<td><select id=t${a.id}>${go_(a.g,R0?R0+1:1)}</select><td>${a.psy}<td>${a.fo}
+ <td><input type=date id=d${a.id} value="${today()}"><td><input id=m${a.id} placeholder="Motif"><td><button class=pri onclick="promo('${a.id}')">Valider</button>`).join('')||'<tr><td colspan=8 class=mu>Aucun agent dans votre périmètre.'}</tbody></table></div></div>`},
+conv(){const P=S.cv.filter(c=>!c.arch),Ar=S.cv.filter(c=>c.arch).reverse();
+ return`<div class=pn><h3>Nouvelle convocation</h3><div class=fr><label>Agent<select id=ca>${S.ag.map(a=>`<option value="${a.id}">${esc(a.nom)} (${G[a.g]})</option>`).join('')}</select></label>
+ <label>Motifs / raisons<input id=cm></label><label>Date prévue<input type=date id=cd value="${today()}"></label>
+ <label>Décision envisagée<select id=cx>${io(AV,0)}</select></label><button class=pri onclick=addCv()>Créer l'audition</button></div></div>
+ <div class=pn><h3>Section A · En attente</h3><div class=w><table><thead><tr><th>Nom<th>Motifs<th>Date<th>Statut<th>Décision<th></thead><tbody>
+ ${P.map(c=>`<tr><td>${esc(c.nom)}<td>${esc(c.mo)}<td>${c.d}<td><select onchange="cvSet('${c.id}','st',this.value)">${so(['Convoqué','Audition en cours','Audition terminée'],c.st)}</select>
+ <td><select onchange="cvSet('${c.id}','dec',+this.value)">${io(AV,c.dec)}</select><td><button class=pri onclick="closeCv('${c.id}')">Valider sanction & Clôturer</button>`).join('')||'<tr><td colspan=6 class=mu>Aucune convocation en attente.'}</tbody></table></div></div>
+ <div class=pn><h3>Section B · Archives</h3><div class=w><table><thead><tr><th>Nom<th>Motifs<th>Date<th>Sanction appliquée<th>Clôturée le</thead><tbody>
+ ${Ar.map(c=>`<tr><td>${esc(c.nom)}<td>${esc(c.mo)}<td>${c.d}<td>${AV[c.dec]}<td>${c.cl}`).join('')||'<tr><td colspan=5 class=mu>Aucune archive.'}</tbody></table></div></div>`},
+prim(){return`<div class=pn><h2>Calcul des primes</h2><div class=fr><label>Période<input id=pp value="22/11-27/11"></label>
+ <label>Budget total (Ryo)<input type=number id=pb value=1390500 oninput=pcalc()></label><label>Taux prime agent (%)<input type=number id=pt value=25 oninput=pcalc()></label></div>
+ <div id=pv class=gr style="margin-top:.8rem"></div><div class=row><button class=pri onclick=archPr()>Archiver ce calcul</button></div></div>
+ <div class=pn><h3>Archives Primes</h3><div class=w><table><thead><tr><th>Période<th>Budget<th>Taux<th>Total agents<th>Reste gestion<th>Répartition HG</thead><tbody>
+ ${S.pr.slice().reverse().map(p=>`<tr><td>${esc(p.per)}<td>${ry(p.b)}<td>${p.t}%<td>${ry(p.tot)}<td>${ry(p.re)}<td>${p.hg.map(h=>`<span class=b>${h[0]} : ${ry(h[1])}</span>`).join('')}`).join('')}</tbody></table></div></div>`},
+logs(){return`<div class=pn><h2>Journal</h2>${logTable(S.logs.slice().reverse())}</div>`},
+acc(){return`<div class=pn><h2>Gestion des accès</h2><p class=mu>Ajouter un pseudo existant met à jour son code, son rang et ses onglets.</p><div class=fr>
+ <label>Pseudo<input id=up></label><label>Code d'accès<input id=uc></label><label>Rang<select id=ur>${go_(3,1)}</select></label></div>
+ <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.3rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
+ <button class=pri onclick=addUs()>Enregistrer l'accès</button></div>
+ <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${esc(u.pseudo)}<td>${esc(u.code)}<td>${u.sup?'Super-Admin':G[u.rang]}<td>${u.tabs.map(t=>`<span class=b>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
+};
+
+function logTable(L){return`<div class=w><table><thead><tr><th>Date & Heure<th>Agent<th>Ancien grade<th>Nouveau grade<th>Action<th>Auteur / Motif</thead><tbody>${L.map(l=>`<tr><td>${l.t}<td>${esc(l.ag)}<td>${esc(l.o)}<td>${esc(l.n)}<td><span class="b g">${esc(l.ty)}</span><td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucune entrée.'}</tbody></table></div>`}
+
+function recForm(){const a=edit||{nom:'',g:8,ss:[],d:today(),av:0,psy:'—',fo:'—',c:''};
+ return`<div class=pn><h3>${edit&&edit.id?'Modifier l\'agent':'Ajouter un agent'}</h3><div class=fr>
+ <label>Nom<input id=fn value="${esc(a.nom)}"></label><label>Grade<select id=fg>${go_(a.g,1)}</select></label>
+ <label>Date d'entrée<input type=date id=fd value="${a.d}"></label><label>Avertissements<select id=fa>${io(AV,a.av)}</select></label>
+ <label>Test Psy<select id=fp>${so(PS,a.psy)}</select></label><label>Formation Auxiliaire<select id=ff>${so(PS,a.fo)}</select></label>
+ <label>Commentaires<input id=fc value="${esc(a.c)}"></label></div>
+ <div class=row>${SS.map((s,i)=>`<label style="flex-direction:row;align-items:center;gap:.3rem"><input type=checkbox id=fs${i} style="width:auto"${a.ss.includes(s)?' checked':''}>${s}</label>`).join('')}
+ <button class=pri onclick=saveAg()>Enregistrer</button>${edit?'<button onclick="edit=null;R()">Annuler</button>':''}</div></div>`}
+function fillRec(){const q=F.q.toLowerCase();
+ $('rt').innerHTML=S.ag.filter(a=>(!q||a.nom.toLowerCase().includes(q))&&(!F.g||a.g==F.g)&&(!F.s||a.ss.includes(F.s))).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom))
+ .map(a=>`<tr><td>${esc(a.nom)}<td><span class="b${a.g<5?' g':''}">${G[a.g]}</span><td>${a.ss.map(s=>`<span class=b>${s}</span>`).join('')}<td>${a.d||'—'}<td><span class="b${a.av?' r':''}">${AV[a.av]}</span><td>${a.psy}<td>${a.fo}<td>${esc(a.c)}<td><button onclick="editAg('${a.id}')">Modifier</button>`).join('')}
+function editAg(id){edit=S.ag.find(a=>a.id==id);R();scrollTo(0,0)}
+function saveAg(){const n=$('fn').value.trim();if(!n)return;
+ const o={nom:n,g:+$('fg').value,ss:SS.filter((s,i)=>$('fs'+i).checked),d:$('fd').value,av:+$('fa').value,psy:$('fp').value,fo:$('ff').value,c:$('fc').value};
+ if(edit&&edit.id){const a=S.ag.find(x=>x.id==edit.id),old=a.g;Object.assign(a,o);log(n,G[old],G[a.g],'Modification fiche',me.pseudo)}
+ else{S.ag.push({id:uid(),...o});log(n,'—',G[o.g],'Ajout agent',me.pseudo)}
+ edit=null;persist();R()}
+function promo(id){const a=S.ag.find(x=>x.id==id),t=+$('t'+id).value,R0=V().rang;
+ if(t==a.g||(R0&&t<=R0))return;const old=a.g;a.g=t;
+ log(a.nom,G[old],G[t],t<old?'Promotion':'Rétrogradation',`${me.pseudo} — ${$('m'+id).value||'sans motif'} (${$('d'+id).value})`);persist();R()}
+function addCv(){const a=S.ag.find(x=>x.id==$('ca').value);if(!a)return;
+ S.cv.push({id:uid(),aid:a.id,nom:a.nom,mo:$('cm').value,d:$('cd').value,st:'Convoqué',dec:+$('cx').value,arch:false});
+ log(a.nom,G[a.g],G[a.g],'Convocation',`${me.pseudo} — ${$('cm').value}`);persist();R()}
+function cvSet(id,k,v){S.cv.find(c=>c.id==id)[k]=v;persist()}
+function closeCv(id){const c=S.cv.find(x=>x.id==id),a=S.ag.find(x=>x.id==c.aid);
+ if(a){const old=a.av;a.av=c.dec;log(a.nom,`Avert. ${old}`,`Avert. ${c.dec}`,'Sanction (convocation)',`${me.pseudo} — ${c.mo}`)}
+ c.arch=true;c.cl=today();persist();R()}
+function pcalc(){const b=+$('pb').value||0,t=+$('pt').value||0,tot=Math.round(b*t/100),re=b-tot;
+ const hg=HG.map(([g,p])=>[G[g],Math.round(re*p/100)]);window.cur={b,t,tot,re,hg};
+ $('pv').innerHTML=`<div class=k><b>${ry(tot)}</b><span>Total primes agents</span></div><div class=k><b>${ry(re)}</b><span>Reste primes gestion</span></div>`+hg.map(h=>`<div class=k><b>${ry(h[1])}</b><span>${h[0]}</span></div>`).join('')}
+function archPr(){S.pr.push({per:$('pp').value,...cur});persist();R()}
+function addUs(){const p=$('up').value.trim(),c=$('uc').value;if(!p||!c)return;
+ const tabs=Object.keys(TABS).filter(k=>k!='acc'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
+ if(u){u.code=c;u.rang=+$('ur').value;u.tabs=tabs}else S.us.push({pseudo:p,code:c,rang:+$('ur').value,sup:false,tabs});
+ persist();R()}
+function delUs(p){S.us=S.us.filter(u=>u.pseudo!=p);persist();R()}
+
+load().then(s=>{S=s;loginView()});
+</script></body></html>
