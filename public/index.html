@@ -128,8 +128,8 @@ function loginView(){$('app').innerHTML=`<div id=lg class=pn><div class=br style
  $('lc').onkeydown=e=>{if(e.key=='Enter')login()}}
 function login(){const p=$('lp').value.trim().toLowerCase(),c=$('lc').value;
  const u=S.us.find(u=>u.pseudo.toLowerCase()==p&&u.code==c);
- if(!u)return $('le').textContent='Pseudo ou code incorrect.';me=u;pv=null;tab='dash';R()}
-function logout(){me=null;loginView()}
+ if(!u)return $('le').textContent='Pseudo ou code incorrect.';me=u;pv=null;tab='dash';try{localStorage.setItem('kses',u.pseudo)}catch(e){}R()}
+function logout(){me=null;try{localStorage.removeItem('kses')}catch(e){}loginView()}
 
 function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
  $('app').innerHTML=`<div class=app><aside><div class=br><span class=mo>KONOHA</span><b>Commandement</b></div>
@@ -261,5 +261,6 @@ function addUs(){const p=$('up').value.trim(),c=$('uc').value;if(!p||!c)return;
  persist();R()}
 function delUs(p){S.us=S.us.filter(u=>u.pseudo!=p);persist();R()}
 
-load().then(s=>{S=s;loginView()});
+load().then(s=>{S=s;let p=null;try{p=localStorage.getItem('kses')}catch(e){}
+ const u=p&&S.us.find(x=>x.pseudo==p);if(u){me=u;R()}else loginView()});
 </script></body></html>
