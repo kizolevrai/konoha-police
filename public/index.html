@@ -76,7 +76,7 @@ const GC=[0,'#ff6a4d','#f2b84b','#4fd1a1','#5aa9ff','#9b8cff','#8693a3','#6b7686
 const SS=['Recrutement & Formation','Enquête','U.I.C'];
 const AV=['0 - Aucun rappel','1 - Avertissement verbal','2 - Blâme','3 - Mise à Pied'];
 const PS=['OK','À faire','—'];
-const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',prim:'Primes',logs:'Logs',acc:'Gestion des accès'};
+const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',prim:'Primes',cer:'Préparation cérémonie',logs:'Logs',acc:'Gestion des accès'};
 const HG=[[1,17.5],[2,15],[3,100/15],[4,5]];
 const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -86,7 +86,7 @@ const gc=g=>`<span class=gc style="--c:${GC[g]}">${G[g]}</span>`;
 const so=(a,v)=>a.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('');
 const io=(a,v)=>a.map((x,i)=>`<option value="${i}"${i==v?' selected':''}>${esc(x)}</option>`).join('');
 const go_=(v,min)=>{let h='';for(let g=min;g<=8;g++)h+=`<option value="${g}"${g==v?' selected':''}>${G[g]}</option>`;return h};
-let S,me,pv=null,tab='dash',mode='local',F={q:'',g:'',s:''},edit=null,fx=0,sel=null,tg=null,mq='',tm;
+let S,me,pv=null,tab='dash',mode='local',F={q:'',g:'',s:''},edit=null,fx=0,sel=null,tg=null,mq='',tm,cc=0;
 
 const draft=()=>({per:'',t:25,ags:[0,1,2,3,4].map(()=>({n:'',r:0}))});
 function seed(){
@@ -102,10 +102,10 @@ function seed(){
   ...L(7,'Aiku Amano,Akihiro Aragawa,Akira Kuro,Aretsu Shinome,Haruki Aizawa,Kagetsu Hayate,Kioto Kori,Kosie Akato,Koza Shinome,Kuro Kasumi,Miwako H. Kurayami,Muko Jin,Raijin Kurokawa,Raizen Kuroda,Samori Ikeda,Shugo Amano,Toya Toshiki,Yùu Hoshikawa,Zanka Kasumi,Zhen Hyuga'),
   ...L(8,'Akahiro Okazu,Asaki Gomon,Ashiiro Aesaki,Ashura Uchiha,Azo Ento,Jin Seiji,Kyozen Takero,Raizen Kuroda,Yuki Amar,Zuto Kyo')];
  ag.find(a=>a.nom=='Haruki Aizawa').av=2;
- return{ag,logs:[],us:[{pseudo:'admin',code:'admin1234',rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
+ return{ag,logs:[],cer:[],cp:{done:{}},us:[{pseudo:'admin',code:'admin1234',rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
   pr:[{per:'22/11-27/11',b:1390500,t:25,tot:610750,re:779750,ags:[],hg:[['Commandant',136456],['Lieutenant',116963],['Sergent',51983],['Coordinateur',38988]]}]};
 }
-const norm=s=>{delete s.cv;s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
+const norm=s=>{delete s.cv;s.cer=s.cer||[];s.cp=s.cp||{done:{}};s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
 async function load(){
  try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();mode='netlify';return j&&j.ag?norm(j):seed()}}catch(e){}
  try{const l=localStorage.getItem('konoha');if(l)return norm(JSON.parse(l))}catch(e){}
@@ -115,12 +115,12 @@ async function save(){
  try{localStorage.setItem('konoha',JSON.stringify(S))}catch(e){}
  if(mode=='netlify')try{await fetch('/.netlify/functions/data',{method:'POST',body:JSON.stringify(S)})}catch(e){}
 }
-function toast(){const e=document.createElement('div');e.className='ts';e.textContent='Enregistré';document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}
+function toast(m='Enregistré'){const e=document.createElement('div');e.className='ts';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}
 const persist=async()=>{toast();await save()};
 const sv=()=>{clearTimeout(tm);tm=setTimeout(save,600)};
-const log=(ag,o,n,t,by)=>S.logs.push({t:new Date().toLocaleString('fr-FR'),ag,o,n,ty:t,by});
+const log=(ag,o,n,t,by)=>S.logs.push({t:new Date().toLocaleString('fr-FR'),ts:Date.now(),ag,o,n,ty:t,by});
 const ALL=()=>Object.keys(TABS);
-const V=()=>pv!=null?{pseudo:me.pseudo,rang:pv==1?0:pv,rk:pv,sup:false,tabs:pv==1?ALL():ALL().filter(t=>t!='acc')}:(me.sup||me.rang==1)?{...me,rang:0,rk:me.rang,tabs:ALL()}:me;
+const V=()=>pv!=null?{pseudo:me.pseudo,rang:pv==1?0:pv,rk:pv,sup:false,tabs:pv==1?ALL():ALL().filter(t=>t!='acc'&&t!='cer')}:(me.sup||me.rang==1)?{...me,rang:0,rk:me.rang,tabs:ALL()}:{...me,tabs:me.tabs.filter(t=>t!='cer'&&t!='acc')};
 
 function loginView(){$('app').innerHTML=`<div id=lg class=pn><div class=br style="margin-bottom:1rem"><span class=mo>KONOHA</span><b>Commandement</b></div><p class=mu>Police de Konoha · accès réservé</p>
 <input id=lp placeholder="Pseudo" autocomplete=username><input id=lc type=password placeholder="Code d'accès" autocomplete=current-password>
@@ -133,7 +133,7 @@ function logout(){me=null;loginView()}
 
 function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
  $('app').innerHTML=`<div class=app><aside><div class=br><span class=mo>KONOHA</span><b>Commandement</b></div>
- <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
+ <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;cc=0;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
  <div class=us><span>${esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rk||v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
  ${me.sup?`<select onchange="pv=this.value===''?null:+this.value;R()" title="Aperçu du rôle"><option value="">Aperçu : Super-Admin</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${pv==i+1?' selected':''}>Aperçu : ${g}</option>`).join('')}</select>`:''}
  <button onclick=logout()>Quitter</button></div></aside>
@@ -163,10 +163,23 @@ prim(){const d=S.pd;
  <div class=gr id=ps></div><div class=row style="margin:0 0 1rem"><button class=pri onclick=archPr()>Archiver cette période</button><span class=mu>Remet les montants à zéro, les noms restent.</span></div>
  <div class=pn><h3>Archives</h3><div class=w><table><thead><tr><th>Période<th>Budget<th>Taux<th>Total agents<th>Reste gestion<th>Détail agents<th>Répartition HG</thead><tbody>
  ${S.pr.slice().reverse().map(p=>`<tr><td>${esc(p.per)}<td>${ry(p.b)}<td>${p.t}%<td>${ry(p.tot)}<td>${ry(p.re)}<td>${(p.ags||[]).map(a=>`<span class=ch>${esc(a.n||'—')} · ${ry(a.r)}</span>`).join('')||'—'}<td>${p.hg.map(h=>`<span class=ch>${h[0]} · ${ry(h[1])}</span>`).join('')}`).join('')}</tbody></table></div></div>`},
+cer(){const d=cerData(),dn=k=>!!S.cp.done[k],f=t=>new Date(t).toLocaleDateString('fr-FR'),all=[...d.L,...d.P],ok=all.filter(x=>dn(x.k)).length,np=d.L.filter(l=>l.ty=='Promotion').length;
+ const tk=k=>`<input type=checkbox style="width:auto" ${dn(k)?'checked':''} onchange="cpTick('${k}',this.checked)">`;
+ return`<p class=mu style="margin-top:-.6rem">Réservé aux Commandants · période depuis ${d.last?'la dernière cérémonie ('+f(d.last)+')':'le début'}.</p>
+ <div class=gr><div class="k ac"><b>${np}</b><span>Promotions</span></div><div class=k><b>${d.L.length-np}</b><span>Rétrogradations</span></div><div class=k><b>${d.P.length}</b><span>Primes finalisées</span></div><div class=k><b>${ok}/${all.length}</b><span>Éléments annoncés</span></div></div>
+ <div class=pn><h3>Montées en grade de la période</h3><div class=w><table><thead><tr><th>Annoncé<th>Agent<th>Changement<th>Type<th>Date<th>Auteur / Motif</thead><tbody>
+ ${d.L.map(l=>`<tr><td>${tk(l.k)}<td>${esc(l.ag)}<td>${esc(l.o)} → ${esc(l.n)}<td><span class=ch>${l.ty}</span><td class=mo>${l.t}<td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucun mouvement depuis la dernière cérémonie.'}</tbody></table></div></div>
+ <div class=pn><h3>Primes finalisées</h3><div class=w><table><thead><tr><th>Annoncé<th>Période<th>Budget<th>Taux<th>Total agents<th>Reste gestion<th>Détail agents<th>Répartition HG</thead><tbody>
+ ${d.P.map(p=>`<tr><td>${tk(p.k)}<td>${esc(p.per)}<td>${ry(p.b)}<td>${p.t}%<td>${ry(p.tot)}<td>${ry(p.re)}<td>${(p.ags||[]).map(a=>`<span class=ch>${esc(a.n||'—')} · ${ry(a.r)}</span>`).join('')||'—'}<td>${p.hg.map(h=>`<span class=ch>${h[0]} · ${ry(h[1])}</span>`).join('')}`).join('')||'<tr><td colspan=8 class=mu>Aucune prime finalisée sur la période.'}</tbody></table></div></div>
+ <div class=pn><h3>Texte récapitulatif</h3><textarea id=ct readonly rows=14 style="width:100%;font-family:'JetBrains Mono',monospace;font-size:.8rem">${esc(cerText(d))}</textarea>
+ <div class=row><button onclick=cpCopy()>Copier le texte</button></div></div>
+ <div class=pn><h3>Clôturer la cérémonie</h3><p class=mu style="margin-top:0">Une fois la cérémonie terminée, la prochaine période repartira de zéro.</p>
+ <div class=row><button class="${cc?'dng':'pri'}" onclick="cc?doClose():(cc=1,R())">${cc?'Confirmer la clôture ?':'Clôturer la cérémonie'}</button>${cc?'<button onclick="cc=0;R()">Annuler</button>':''}</div>
+ ${S.cer.length?`<div class=row>${S.cer.slice().reverse().map(c=>`<span class=ch>${f(c.ts)} · ${esc(c.by)}</span>`).join('')}</div>`:''}</div>`},
 logs(){return`<div class=pn>${logTable(S.logs.slice().reverse())}</div>`},
 acc(){return`<div class=pn><p class=mu style="margin-top:0">Enregistrer un pseudo existant met à jour son code, son rang et ses onglets.</p><div class=fr>
  <label>Pseudo<input id=up></label><label>Code d'accès<input id=uc></label><label>Rang<select id=ur>${go_(3,1)}</select></label></div>
- <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
+ <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc'&&k!='cer').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
  <div class=row><button class=pri onclick=addUs()>Enregistrer l'accès</button></div></div>
  <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${esc(u.pseudo)}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.sup||u.rang==1?'<span class=ch>Tous les onglets</span>':u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
 };
@@ -221,11 +234,29 @@ function pdSet(k,v){S.pd[k]=v;pcalc();sv()}
 function pdAg(i,k,v){S.pd.ags[i][k]=k=='r'?+v:v;pcalc();sv()}
 function pdAdd(){S.pd.ags.push({n:'',r:0});save();R()}
 function pdDel(i){S.pd.ags.splice(i,1);save();R()}
-function archPr(){const d=S.pd,c=pc();S.pr.push({per:d.per||'—',b:c.b,t:d.t,tot:c.tot,re:c.re,ags:d.ags.filter(a=>a.n||a.r).map(a=>({n:a.n,r:+a.r||0,p:c.pt(a)})),hg:c.hg});
+function archPr(){const d=S.pd,c=pc();S.pr.push({ts:Date.now(),per:d.per||'—',b:c.b,t:d.t,tot:c.tot,re:c.re,ags:d.ags.filter(a=>a.n||a.r).map(a=>({n:a.n,r:+a.r||0,p:c.pt(a)})),hg:c.hg});
  d.per='';d.ags.forEach(a=>a.r=0);persist();R()}
 
+/* Préparation cérémonie */
+const lts=l=>{if(l.ts)return l.ts;const m=/(\d+)\/(\d+)\/(\d+)/.exec(l.t||'');return m?new Date(+m[3],m[2]-1,+m[1]).getTime():0};
+function cerData(){const last=S.cer.length?S.cer[S.cer.length-1].ts:0;
+ const L=S.logs.map((l,i)=>({...l,k:'l'+i})).filter(l=>(l.ty=='Promotion'||l.ty=='Rétrogradation')&&(!last||lts(l)>last));
+ const P=S.pr.map((p,i)=>({...p,k:'p'+i})).filter(p=>!last||(p.ts||0)>last);
+ return{last,L,P}}
+function cerText(d){const f=t=>new Date(t).toLocaleDateString('fr-FR'),o=[`CÉRÉMONIE — du ${d.last?f(d.last):'début'} au ${f(Date.now())}`,''];
+ const li=l=>o.push(`• ${l.ag} : ${l.o} → ${l.n} (${l.by})`),pr=d.L.filter(l=>l.ty=='Promotion'),de=d.L.filter(l=>l.ty!='Promotion');
+ o.push('MONTÉES EN GRADE');if(pr.length)pr.forEach(li);else o.push('Aucune');
+ o.push('','RÉTROGRADATIONS');if(de.length)de.forEach(li);else o.push('Aucune');
+ o.push('','PRIMES');if(!d.P.length)o.push('Aucune');
+ d.P.forEach(p=>{o.push(`• Période ${p.per} : budget ${ry(p.b)} · agents ${ry(p.tot)} (${p.t}%) · gestion ${ry(p.re)}`);
+  if((p.ags||[]).length)o.push('  Agents : '+p.ags.map(a=>`${a.n||'—'} ${ry(a.r)}`).join(' · '));
+  o.push('  HG : '+p.hg.map(h=>`${h[0]} ${ry(h[1])}`).join(' · '))});
+ return o.join('\n')}
+function cpTick(k,v){S.cp.done[k]=v;save();R()}
+function cpCopy(){const t=$('ct');t.select();try{navigator.clipboard.writeText(t.value);toast('Copié')}catch(e){try{document.execCommand('copy');toast('Copié')}catch(x){}}}
+function doClose(){const d=cerData();S.cer.push({ts:Date.now(),by:me.pseudo,n:d.L.length,p:d.P.length});S.cp.done={};cc=0;persist();R()}
 function addUs(){const p=$('up').value.trim(),c=$('uc').value;if(!p||!c)return;
- const tabs=Object.keys(TABS).filter(k=>k!='acc'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
+ const tabs=Object.keys(TABS).filter(k=>k!='acc'&&k!='cer'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
  if(u&&u.sup&&!me.sup)return;if(u){u.code=c;u.rang=+$('ur').value;u.tabs=tabs}else S.us.push({pseudo:p,code:c,rang:+$('ur').value,sup:false,tabs});
  persist();R()}
 function delUs(p){S.us=S.us.filter(u=>u.pseudo!=p);persist();R()}
