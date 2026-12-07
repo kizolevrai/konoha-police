@@ -2,85 +2,128 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Commandement Konoha</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#1a1d22;--pn:#23272e;--ln:#363c47;--tx:#e8e4da;--mu:#9aa1ad;--rd:#a3262b;--gd:#cfa73a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#0d1015;--s1:#141920;--s2:#1b212b;--ln:#252d39;--tx:#e8ecf1;--mu:#7f8b9b;--ac:#ff6a4d;--ok:#4fd1a1;--wa:#f2b84b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(900px 420px at 85% -10%,#3a1618 0,transparent 70%),radial-gradient(700px 400px at -10% 110%,#2a2410 0,transparent 70%),var(--bg);background-attachment:fixed;color:var(--tx);font:15px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
-h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em;margin:.2em 0 .5em;font-weight:600}
-h1{font-size:1.5rem;color:var(--gd)}h2{font-size:1.5rem}h3{font-size:1.15rem;color:var(--gd)}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.7rem 1rem;background:rgba(16,18,22,.84);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);box-shadow:0 1px 0 var(--rd),0 8px 24px rgba(0,0,0,.35)}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#101216;z-index:30}
-nav{display:flex;flex-wrap:wrap;gap:.3rem;flex:1}
-button,select,input,textarea{font:inherit;color:var(--tx);background:#2b303a;border:1px solid var(--ln);border-radius:5px;padding:.4rem .6rem}
-button,select,input,textarea{transition:border-color .18s,background .18s,box-shadow .18s,transform .12s}button{cursor:pointer}button:hover{border-color:var(--gd);background:#343a46}button:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gd);outline-offset:1px}
-nav button{border-radius:99px;padding:.35rem .9rem;background:transparent;border-color:transparent;color:var(--mu)}nav button:hover{color:var(--tx);background:#2b303a}nav button.on{background:linear-gradient(135deg,#b32a30,#7d1c20);border-color:#c0393f;color:#fff;box-shadow:0 2px 12px rgba(163,38,43,.45)}
-.pri{background:var(--rd);border-color:var(--rd)}.dng{border-color:#7a2a2d;color:#e59a9d}
-main{padding:1rem;max-width:1200px;margin:auto}.fx{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.ts{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gd);color:#1a1d22;padding:.5rem 1.1rem;border-radius:99px;font-weight:600;z-index:50;animation:tin .25s ease-out,tout .3s 1.5s forwards}@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}@keyframes tout{to{opacity:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.pn{background:linear-gradient(180deg,#282c34,#21252c);border:1px solid var(--ln);border-radius:12px;padding:1.1rem;margin-bottom:1rem;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
-.k{background:#1c1f25;border-left:3px solid var(--rd);padding:.7rem .9rem;border-radius:8px;transition:transform .18s,border-color .18s}.k:hover{transform:translateY(-2px);border-color:var(--gd)}
-.k b{display:block;font:600 2rem "Barlow Condensed",sans-serif;color:var(--gd)}.k span{color:var(--mu);font-size:.85rem}
-.fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;align-items:end}
-label{display:flex;flex-direction:column;gap:.2rem;color:var(--mu);font-size:.85rem}
-label input,label select,label textarea{width:100%}
-.w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}tbody tr{transition:background .15s}tbody tr:hover{background:#2a2f38}
-th,td{padding:.45rem .6rem;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle}
-th{color:var(--gd);font-weight:600;font-size:.85rem;background:#1d2026}
-.b{display:inline-block;padding:.1rem .5rem;border-radius:99px;font-size:.78rem;background:#33384a;margin:.1rem}
-.b.r{background:#5a1c1f}.b.g{background:#4d4118;color:#f0d878}
-.mu{color:var(--mu)}.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
-#lg{max-width:340px;margin:12vh auto;text-align:center;animation:in .5s ease-out}#lg h1{font-size:2.2rem}#lg input{width:100%;margin:.3rem 0}
+body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 "Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.mo{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}.mu{color:var(--mu)}
+h2{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;margin:.1em 0 1rem}
+h3{font-size:1rem;font-weight:600;margin:.1em 0 .7rem}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{position:sticky;top:0;align-self:start;height:100vh;padding:1.3rem .9rem;border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:1.4rem;background:#0a0c10}
+.br{display:flex;flex-direction:column;padding-left:.5rem;border-left:3px solid var(--ac)}.br span{font-size:.7rem;color:var(--mu);letter-spacing:.2em}.br b{font-size:1.15rem}
+nav{display:flex;flex-direction:column;gap:2px;flex:1}
+nav button{display:flex;gap:.7rem;align-items:center;text-align:left;border:0;background:none;color:var(--mu);padding:.55rem .6rem;border-radius:8px}
+nav button em{font-style:normal;font-size:.72rem;opacity:.6}
+nav button:hover{background:var(--s1);color:var(--tx)}
+nav button.on{background:var(--s2);color:var(--tx);box-shadow:inset 2px 0 var(--ac)}
+.us{display:flex;flex-direction:column;gap:.4rem}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--ln);border-radius:8px;padding:.45rem .65rem;transition:border-color .15s,background .15s,transform .1s,opacity .15s}
+button{cursor:pointer}button:hover{border-color:#3a4658}button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.pri{background:var(--ac);border-color:var(--ac);color:#1a0d09;font-weight:600}.pri:hover{background:#ff7f65;border-color:#ff7f65}
+.dng{color:#ff9d8d}.ic{padding:.2rem .6rem;color:var(--mu)}
+main{padding:1.6rem clamp(1rem,3vw,2.4rem);max-width:1200px;width:100%}
+.fx{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pn{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:1.1rem;margin-bottom:1rem}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.7rem;margin-bottom:1rem}
+.k{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:.8rem 1rem}
+.k b{display:block;font:600 1.7rem "JetBrains Mono",monospace;letter-spacing:-.03em}.k span{color:var(--mu);font-size:.8rem}
+.k.ac b{color:var(--ac)}
+.fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem;align-items:end}
+label{display:flex;flex-direction:column;gap:.25rem;color:var(--mu);font-size:.8rem}
+label input,label select{width:100%}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.7rem 0 0}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{padding:.5rem .6rem;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle}
+th{color:var(--mu);font-weight:500;font-size:.78rem}tbody tr:hover{background:var(--s2)}
+td input{width:100%;min-width:90px}
+.ch{display:inline-block;padding:.12rem .55rem;border:1px solid var(--ln);border-radius:99px;font-size:.76rem;margin:.1rem .2rem .1rem 0;color:var(--mu)}
+.ch.r{border-color:#6a2d25;color:#ff9d8d}
+.gc{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem}.gc::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.split{display:grid;grid-template-columns:minmax(250px,350px) 1fr;gap:1rem;align-items:start}
+.ml{max-height:68vh;overflow-y:auto;margin-top:.6rem;display:flex;flex-direction:column;gap:2px}
+.gh{font-size:.72rem;color:var(--mu);margin:.7rem 0 .2rem;letter-spacing:.08em}
+.ag{display:flex;justify-content:space-between;gap:.5rem;text-align:left;border:1px solid transparent;background:none;padding:.4rem .6rem}
+.ag:hover{background:var(--s2)}.ag.on{background:var(--s2);border-color:var(--ac)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-left:3px}.dot.o{background:var(--wa)}
+#dt{position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:1rem}.dh h3{font-size:1.35rem;margin:0}
+.lb{color:var(--mu);font-size:.8rem;margin:1rem 0 .4rem}
+.lad{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.4rem}
+.st{display:flex;align-items:center;gap:.6rem;text-align:left;padding:.5rem .7rem}
+.st em{font:500 .72rem "JetBrains Mono",monospace;color:var(--mu);font-style:normal}.st small{margin-left:auto;color:var(--mu)}
+.st.cur{border-style:dashed}.st.tg{background:var(--ac);border-color:var(--ac);color:#1a0d09}.st.tg em,.st.tg small{color:#1a0d09}
+.st:disabled{opacity:.3}
+.dir{margin:1rem 0 .8rem;padding:.6rem .8rem;border-radius:8px;background:var(--s2);font-weight:600}.dir.up{color:var(--ok)}.dir.dn{color:var(--wa)}
+.ts{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:#0d1015;padding:.5rem 1.1rem;border-radius:99px;font-weight:600;z-index:50;animation:tin .2s ease-out,tout .3s 1.5s forwards}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}@keyframes tout{to{opacity:0}}
+#lg{max-width:340px;margin:14vh auto;animation:in .5s ease-out}#lg h2{margin-bottom:.2rem}#lg input{width:100%;margin:.3rem 0}
+@media(max-width:820px){.app{grid-template-columns:1fr}
+ aside{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.6rem .8rem;border:0;border-bottom:1px solid var(--ln)}
+ nav{flex-direction:row;overflow-x:auto;order:3;flex:1 1 100%}nav button{white-space:nowrap}nav button em{display:none}
+ .us{flex-direction:row;align-items:center;flex-wrap:wrap;margin-left:auto}.split{grid-template-columns:1fr}#dt{position:static}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"></div>
 <script>
 const G=[null,'Commandant','Lieutenant','Sergent','Coordinateur',"Chef d'Unité",'Patrouilleur','Sentinelle','Auxiliaire'];
+const GC=[0,'#ff6a4d','#f2b84b','#4fd1a1','#5aa9ff','#9b8cff','#8693a3','#6b7686','#566070'];
 const SS=['Recrutement & Formation','Enquête','U.I.C'];
 const AV=['0 - Aucun rappel','1 - Avertissement verbal','2 - Blâme','3 - Mise à Pied'];
 const PS=['OK','À faire','—'];
-const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',conv:'Convocations',prim:'Primes',logs:'Logs',acc:'Gestion des accès'};
+const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',prim:'Primes',logs:'Logs',acc:'Gestion des accès'};
 const HG=[[1,17.5],[2,15],[3,100/15],[4,5]];
 const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
-const ry=n=>Number(n).toLocaleString('fr-FR')+' Ryo';
+const ry=n=>Number(n||0).toLocaleString('fr-FR')+' Ryo';
+const gc=g=>`<span class=gc style="--c:${GC[g]}">${G[g]}</span>`;
 const so=(a,v)=>a.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('');
 const io=(a,v)=>a.map((x,i)=>`<option value="${i}"${i==v?' selected':''}>${esc(x)}</option>`).join('');
 const go_=(v,min)=>{let h='';for(let g=min;g<=8;g++)h+=`<option value="${g}"${g==v?' selected':''}>${G[g]}</option>`;return h};
-let S,me,pv=null,tab='dash',mode='local',F={q:'',g:'',s:''},edit=null,fx=0;
+let S,me,pv=null,tab='dash',mode='local',F={q:'',g:'',s:''},edit=null,fx=0,sel=null,tg=null,mq='',tm;
 
+const draft=()=>({per:'',t:25,ags:[0,1,2,3,4].map(()=>({n:'',r:0}))});
 function seed(){
- const A=(g,n,s='',d='',ok=1,av=0)=>({id:uid(),nom:n,g,ss:s?s.split('|'):[],d,av,psy:ok?'OK':'—',fo:ok?'OK':'—',c:''});
- const L=(g,names,ok=0,av=0)=>names.split(',').map(n=>A(g,n.trim(),'','',ok,av));
+ const A=(g,n,s='',d='',ok=1)=>({id:uid(),nom:n,g,ss:s?s.split('|'):[],d,av:0,psy:ok?'OK':'—',fo:ok?'OK':'—',c:''});
+ const L=(g,names)=>names.split(',').map(n=>A(g,n.trim(),'','',0));
  const ag=[
   A(1,'Higashi Otsume','Recrutement & Formation|Enquête|U.I.C','2026-09-01'),A(1,'Yora Uchiha','U.I.C','2026-10-02'),
   A(2,'Sadama Otogetsu','Enquête','2026-08-25'),A(2,'Soma Shinkage','Enquête','2026-08-25'),
-  A(3,'Akira Aozora','Recrutement & Formation','2026-09-08'),A(3,'Ido Midokumi','','2026-09-22'),A(3,'Ryuzen Takero'),
+  A(3,'Akira Aozora','Recrutement & Formation','2026-09-08'),A(3,'Ido Midokumi','','2026-09-22'),A(3,'Ryuzen Takero','','',1),
   A(4,'Saku Shiraishi','','2026-09-29'),A(4,'Saori Nimura','U.I.C|Recrutement & Formation','2026-09-22'),A(4,'Torishin Otogetsu','','2026-10-19'),
   A(5,'Ryuken Tanaka','','2026-09-29'),A(5,'Takuma Sendo','','2026-10-06'),
   ...L(6,'Aki Tensho,Ashina Kama,Kamate Zareki,Kin Raijin,Koya Amatsugi,Kyosuke Honjo,Ogata Tanaka,Sadae Otogetsu,Seizo Kasumi,Senra Akane,Shikanoin Takaharu,Takatou Shiraniku,Takeshi Joban,Takumi Aizawa'),
   ...L(7,'Aiku Amano,Akihiro Aragawa,Akira Kuro,Aretsu Shinome,Haruki Aizawa,Kagetsu Hayate,Kioto Kori,Kosie Akato,Koza Shinome,Kuro Kasumi,Miwako H. Kurayami,Muko Jin,Raijin Kurokawa,Raizen Kuroda,Samori Ikeda,Shugo Amano,Toya Toshiki,Yùu Hoshikawa,Zanka Kasumi,Zhen Hyuga'),
   ...L(8,'Akahiro Okazu,Asaki Gomon,Ashiiro Aesaki,Ashura Uchiha,Azo Ento,Jin Seiji,Kyozen Takero,Raizen Kuroda,Yuki Amar,Zuto Kyo')];
  ag.find(a=>a.nom=='Haruki Aizawa').av=2;
- return{ag,cv:[],logs:[],us:[{pseudo:'admin',code:'admin1234',rang:0,sup:true,tabs:Object.keys(TABS)}],
-  pr:[{per:'22/11-27/11',b:1390500,t:25,tot:610750,re:779750,hg:[['Commandant',136456],['Lieutenant',116963],['Sergent',51983],['Coordinateur',38988]]}]};
+ return{ag,logs:[],us:[{pseudo:'admin',code:'admin1234',rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
+  pr:[{per:'22/11-27/11',b:1390500,t:25,tot:610750,re:779750,ags:[],hg:[['Commandant',136456],['Lieutenant',116963],['Sergent',51983],['Coordinateur',38988]]}]};
 }
+const norm=s=>{delete s.cv;s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
 async function load(){
- try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();mode='netlify';if(j&&j.ag)return j;return seed()}}catch(e){}
- try{const l=localStorage.getItem('konoha');if(l)return JSON.parse(l)}catch(e){}
+ try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();mode='netlify';return j&&j.ag?norm(j):seed()}}catch(e){}
+ try{const l=localStorage.getItem('konoha');if(l)return norm(JSON.parse(l))}catch(e){}
  return seed();
 }
 async function save(){
  try{localStorage.setItem('konoha',JSON.stringify(S))}catch(e){}
  if(mode=='netlify')try{await fetch('/.netlify/functions/data',{method:'POST',body:JSON.stringify(S)})}catch(e){}
 }
+function toast(){const e=document.createElement('div');e.className='ts';e.textContent='Enregistré';document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}
+const persist=async()=>{toast();await save()};
+const sv=()=>{clearTimeout(tm);tm=setTimeout(save,600)};
 const log=(ag,o,n,t,by)=>S.logs.push({t:new Date().toLocaleString('fr-FR'),ag,o,n,ty:t,by});
 const V=()=>pv!=null?{pseudo:me.pseudo,rang:pv,sup:false,tabs:Object.keys(TABS).filter(t=>t!='acc')}:me.sup?{...me,rang:0,tabs:Object.keys(TABS)}:me;
 
-function loginView(){$('app').innerHTML=`<div id=lg class=pn><h1>Commandement Konoha</h1><p class=mu>Police de Konoha · accès réservé</p>
+function loginView(){$('app').innerHTML=`<div id=lg class=pn><div class=br style="margin-bottom:1rem"><span class=mo>KONOHA</span><b>Commandement</b></div><p class=mu>Police de Konoha · accès réservé</p>
 <input id=lp placeholder="Pseudo" autocomplete=username><input id=lc type=password placeholder="Code d'accès" autocomplete=current-password>
-<button class=pri onclick=login() style="width:100%">Se connecter</button><p id=le class=mu></p></div>`;
+<button class=pri onclick=login() style="width:100%;margin-top:.4rem">Se connecter</button><p id=le class=mu></p></div>`;
  $('lc').onkeydown=e=>{if(e.key=='Enter')login()}}
 function login(){const p=$('lp').value.trim().toLowerCase(),c=$('lc').value;
  const u=S.us.find(u=>u.pseudo.toLowerCase()==p&&u.code==c);
@@ -88,52 +131,46 @@ function login(){const p=$('lp').value.trim().toLowerCase(),c=$('lc').value;
 function logout(){me=null;loginView()}
 
 function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
- $('app').innerHTML=`<header><h1>Commandement Konoha</h1><nav>${v.tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;R()">${TABS[t]}</button>`).join('')}</nav>
- <span class=mu>${esc(me.pseudo)} · ${v.sup?'Super-Admin':G[v.rang]}${pv!=null?' (aperçu)':''} · ${mode=='netlify'?'sync Netlify':'local'}</span>
+ $('app').innerHTML=`<div class=app><aside><div class=br><span class=mo>KONOHA</span><b>Commandement</b></div>
+ <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
+ <div class=us><span>${esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
  ${me.sup?`<select onchange="pv=this.value===''?null:+this.value;R()" title="Aperçu du rôle"><option value="">Aperçu : Super-Admin</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${pv==i+1?' selected':''}>Aperçu : ${g}</option>`).join('')}</select>`:''}
- <button onclick=logout()>Quitter</button></header><main class="${fx?'fx':''}">${VW[tab]()}</main>`;
- fx=0;if(tab=='rec')fillRec();if(tab=='prim')pcalc()}
-const persist=async()=>{toast();await save()};
-function toast(){const e=document.createElement('div');e.className='ts';e.textContent='Enregistré';document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}
+ <button onclick=logout()>Quitter</button></div></aside>
+ <main class="${fx?'fx':''}"><h2>${TABS[tab]}</h2>${VW[tab]()}</main></div>`;
+ fx=0;if(tab=='rec')fillRec();if(tab=='prim')pcalc();if(tab=='mon'){fillMon();drawDt()}}
 
 const VW={
-dash(){const n=g=>S.ag.filter(a=>a.g==g).length,cp=S.cv.filter(c=>!c.arch).length;
- return`<div class=pn><h2>Effectif</h2><div class=gr><div class=k><b>${S.ag.length}</b><span>Effectif total</span></div><div class=k><b>${cp}</b><span>Convocations en attente</span></div>
- ${SS.map(s=>`<div class=k><b>${S.ag.filter(a=>a.ss.includes(s)).length}</b><span>${s}</span></div>`).join('')}</div></div>
- <div class=pn><h3>Répartition par grade</h3><div class=gr>${G.slice(1).map((g,i)=>`<div class=k><b>${n(i+1)}</b><span>${g}</span></div>`).join('')}</div></div>
+dash(){const n=g=>S.ag.filter(a=>a.g==g).length;
+ return`<div class=gr><div class="k ac"><b>${S.ag.length}</b><span>Effectif total</span></div><div class=k><b>${S.ag.filter(a=>a.av>0).length}</b><span>Agents avec avertissement</span></div>
+ ${SS.map(s=>`<div class=k><b>${S.ag.filter(a=>a.ss.includes(s)).length}</b><span>${s}</span></div>`).join('')}</div>
+ <div class=pn><h3>Répartition par grade</h3><div class=gr style="margin:0">${G.slice(1).map((g,i)=>`<div class=k><b>${n(i+1)}</b><span>${gc(i+1)}</span></div>`).join('')}</div></div>
  <div class=pn><h3>Historique récent</h3>${logTable(S.logs.slice(-6).reverse())}</div>`},
-rec(){return recForm()+`<div class=pn><h3>Agents</h3><div class=row>
+rec(){return recForm()+`<div class=pn><div class=row style="margin-top:0">
  <input id=q placeholder="Rechercher un nom" value="${esc(F.q)}" oninput="F.q=this.value;fillRec()">
  <select onchange="F.g=this.value;fillRec()"><option value="">Tous les grades</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${F.g==i+1?' selected':''}>${g}</option>`).join('')}</select>
  <select onchange="F.s=this.value;fillRec()"><option value="">Toutes sous-sections</option>${so(SS,F.s)}</select></div>
  <div class=w><table><thead><tr><th>Nom<th>Grade<th>Sous-section<th>Entrée<th>Avert.<th>Test Psy<th>Form. Aux.<th>Commentaires<th></thead><tbody id=rt></tbody></table></div></div>`},
-mon(){const R0=V().rang,L=S.ag.filter(a=>a.g>R0).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom));
- return`<div class=pn><h2>Montées en grade</h2><p class=mu>${R0?`Vous voyez uniquement les grades inférieurs à ${G[R0]}.`:'Vue complète.'}</p><div class=w><table><thead><tr><th>Nom<th>Grade actuel<th>Grade visé<th>Psy<th>Form.<th>Date<th>Motif / commentaire<th></thead><tbody>
- ${L.map(a=>`<tr><td>${esc(a.nom)}<td>${G[a.g]}<td><select id=t${a.id}>${go_(a.g,R0?R0+1:1)}</select><td>${a.psy}<td>${a.fo}
- <td><input type=date id=d${a.id} value="${today()}"><td><input id=m${a.id} placeholder="Motif"><td><button class=pri onclick="promo('${a.id}')">Valider</button>`).join('')||'<tr><td colspan=8 class=mu>Aucun agent dans votre périmètre.'}</tbody></table></div></div>`},
-conv(){const P=S.cv.filter(c=>!c.arch),Ar=S.cv.filter(c=>c.arch).reverse();
- return`<div class=pn><h3>Nouvelle convocation</h3><div class=fr><label>Agent<select id=ca>${S.ag.map(a=>`<option value="${a.id}">${esc(a.nom)} (${G[a.g]})</option>`).join('')}</select></label>
- <label>Motifs / raisons<input id=cm></label><label>Date prévue<input type=date id=cd value="${today()}"></label>
- <label>Décision envisagée<select id=cx>${io(AV,0)}</select></label><button class=pri onclick=addCv()>Créer l'audition</button></div></div>
- <div class=pn><h3>Section A · En attente</h3><div class=w><table><thead><tr><th>Nom<th>Motifs<th>Date<th>Statut<th>Décision<th></thead><tbody>
- ${P.map(c=>`<tr><td>${esc(c.nom)}<td>${esc(c.mo)}<td>${c.d}<td><select onchange="cvSet('${c.id}','st',this.value)">${so(['Convoqué','Audition en cours','Audition terminée'],c.st)}</select>
- <td><select onchange="cvSet('${c.id}','dec',+this.value)">${io(AV,c.dec)}</select><td><button class=pri onclick="closeCv('${c.id}')">Valider sanction & Clôturer</button>`).join('')||'<tr><td colspan=6 class=mu>Aucune convocation en attente.'}</tbody></table></div></div>
- <div class=pn><h3>Section B · Archives</h3><div class=w><table><thead><tr><th>Nom<th>Motifs<th>Date<th>Sanction appliquée<th>Clôturée le</thead><tbody>
- ${Ar.map(c=>`<tr><td>${esc(c.nom)}<td>${esc(c.mo)}<td>${c.d}<td>${AV[c.dec]}<td>${c.cl}`).join('')||'<tr><td colspan=5 class=mu>Aucune archive.'}</tbody></table></div></div>`},
-prim(){return`<div class=pn><h2>Calcul des primes</h2><div class=fr><label>Période<input id=pp value="22/11-27/11"></label>
- <label>Budget total (Ryo)<input type=number id=pb value=1390500 oninput=pcalc()></label><label>Taux prime agent (%)<input type=number id=pt value=25 oninput=pcalc()></label></div>
- <div id=pv class=gr style="margin-top:.8rem"></div><div class=row><button class=pri onclick=archPr()>Archiver ce calcul</button></div></div>
- <div class=pn><h3>Archives Primes</h3><div class=w><table><thead><tr><th>Période<th>Budget<th>Taux<th>Total agents<th>Reste gestion<th>Répartition HG</thead><tbody>
- ${S.pr.slice().reverse().map(p=>`<tr><td>${esc(p.per)}<td>${ry(p.b)}<td>${p.t}%<td>${ry(p.tot)}<td>${ry(p.re)}<td>${p.hg.map(h=>`<span class=b>${h[0]} : ${ry(h[1])}</span>`).join('')}`).join('')}</tbody></table></div></div>`},
-logs(){return`<div class=pn><h2>Journal</h2>${logTable(S.logs.slice().reverse())}</div>`},
-acc(){return`<div class=pn><h2>Gestion des accès</h2><p class=mu>Ajouter un pseudo existant met à jour son code, son rang et ses onglets.</p><div class=fr>
+mon(){const R0=V().rang;
+ return`<p class=mu style="margin-top:-.6rem">${R0?`Vous gérez les grades inférieurs à ${G[R0]}.`:'Vue complète, sans restriction.'}</p>
+ <div class=split><div class=pn><input id=mq placeholder="Rechercher un agent" style="width:100%" value="${esc(mq)}" oninput="mq=this.value;fillMon()"><div class=ml id=ml></div></div><div class=pn id=dt></div></div>`},
+prim(){const d=S.pd;
+ return`<div class=pn><div class=fr><label>Période<input value="${esc(d.per)}" placeholder="ex. 22/11-27/11" oninput="pdSet('per',this.value)"></label>
+ <label>Taux prime agent (%)<input type=number value="${d.t}" oninput="pdSet('t',+this.value)"></label></div>
+ <div class=w style="margin-top:.8rem"><table><thead><tr><th>Agent<th>Rapporté (Ryo)<th>Prime agent<th></thead><tbody>
+ ${d.ags.map((a,i)=>`<tr><td><input value="${esc(a.n)}" placeholder="Nom de l'agent" oninput="pdAg(${i},'n',this.value)"><td><input type=number value="${a.r||''}" placeholder="0" oninput="pdAg(${i},'r',this.value)"><td id=pp${i} class=mo><td><button class=ic onclick="pdDel(${i})" title="Retirer">×</button>`).join('')}</tbody></table></div>
+ <div class=row><button onclick=pdAdd()>+ Ajouter un agent</button></div></div>
+ <div class=gr id=ps></div><div class=row style="margin:0 0 1rem"><button class=pri onclick=archPr()>Archiver cette période</button><span class=mu>Remet les montants à zéro, les noms restent.</span></div>
+ <div class=pn><h3>Archives</h3><div class=w><table><thead><tr><th>Période<th>Budget<th>Taux<th>Total agents<th>Reste gestion<th>Détail agents<th>Répartition HG</thead><tbody>
+ ${S.pr.slice().reverse().map(p=>`<tr><td>${esc(p.per)}<td>${ry(p.b)}<td>${p.t}%<td>${ry(p.tot)}<td>${ry(p.re)}<td>${(p.ags||[]).map(a=>`<span class=ch>${esc(a.n||'—')} · ${ry(a.r)}</span>`).join('')||'—'}<td>${p.hg.map(h=>`<span class=ch>${h[0]} · ${ry(h[1])}</span>`).join('')}`).join('')}</tbody></table></div></div>`},
+logs(){return`<div class=pn>${logTable(S.logs.slice().reverse())}</div>`},
+acc(){return`<div class=pn><p class=mu style="margin-top:0">Enregistrer un pseudo existant met à jour son code, son rang et ses onglets.</p><div class=fr>
  <label>Pseudo<input id=up></label><label>Code d'accès<input id=uc></label><label>Rang<select id=ur>${go_(3,1)}</select></label></div>
- <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.3rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
- <button class=pri onclick=addUs()>Enregistrer l'accès</button></div>
- <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${esc(u.pseudo)}<td>${esc(u.code)}<td>${u.sup?'Super-Admin':G[u.rang]}<td>${u.tabs.map(t=>`<span class=b>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
+ <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
+ <div class=row><button class=pri onclick=addUs()>Enregistrer l'accès</button></div></div>
+ <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${esc(u.pseudo)}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
 };
 
-function logTable(L){return`<div class=w><table><thead><tr><th>Date & Heure<th>Agent<th>Ancien grade<th>Nouveau grade<th>Action<th>Auteur / Motif</thead><tbody>${L.map(l=>`<tr><td>${l.t}<td>${esc(l.ag)}<td>${esc(l.o)}<td>${esc(l.n)}<td><span class="b g">${esc(l.ty)}</span><td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucune entrée.'}</tbody></table></div>`}
+function logTable(L){return`<div class=w><table><thead><tr><th>Date & Heure<th>Agent<th>Ancien grade<th>Nouveau grade<th>Action<th>Auteur / Motif</thead><tbody>${L.map(l=>`<tr><td class=mo>${l.t}<td>${esc(l.ag)}<td>${esc(l.o)}<td>${esc(l.n)}<td><span class=ch>${esc(l.ty)}</span><td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucune entrée.'}</tbody></table></div>`}
 
 function recForm(){const a=edit||{nom:'',g:8,ss:[],d:today(),av:0,psy:'—',fo:'—',c:''};
  return`<div class=pn><h3>${edit&&edit.id?'Modifier l\'agent':'Ajouter un agent'}</h3><div class=fr>
@@ -141,31 +178,51 @@ function recForm(){const a=edit||{nom:'',g:8,ss:[],d:today(),av:0,psy:'—',fo:'
  <label>Date d'entrée<input type=date id=fd value="${a.d}"></label><label>Avertissements<select id=fa>${io(AV,a.av)}</select></label>
  <label>Test Psy<select id=fp>${so(PS,a.psy)}</select></label><label>Formation Auxiliaire<select id=ff>${so(PS,a.fo)}</select></label>
  <label>Commentaires<input id=fc value="${esc(a.c)}"></label></div>
- <div class=row>${SS.map((s,i)=>`<label style="flex-direction:row;align-items:center;gap:.3rem"><input type=checkbox id=fs${i} style="width:auto"${a.ss.includes(s)?' checked':''}>${s}</label>`).join('')}
+ <div class=row>${SS.map((s,i)=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=fs${i} style="width:auto"${a.ss.includes(s)?' checked':''}>${s}</label>`).join('')}
  <button class=pri onclick=saveAg()>Enregistrer</button>${edit?'<button onclick="edit=null;R()">Annuler</button>':''}</div></div>`}
 function fillRec(){const q=F.q.toLowerCase();
  $('rt').innerHTML=S.ag.filter(a=>(!q||a.nom.toLowerCase().includes(q))&&(!F.g||a.g==F.g)&&(!F.s||a.ss.includes(F.s))).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom))
- .map(a=>`<tr><td>${esc(a.nom)}<td><span class="b${a.g<5?' g':''}">${G[a.g]}</span><td>${a.ss.map(s=>`<span class=b>${s}</span>`).join('')}<td>${a.d||'—'}<td><span class="b${a.av?' r':''}">${AV[a.av]}</span><td>${a.psy}<td>${a.fo}<td>${esc(a.c)}<td><button onclick="editAg('${a.id}')">Modifier</button>`).join('')}
+ .map(a=>`<tr><td>${esc(a.nom)}<td>${gc(a.g)}<td>${a.ss.map(s=>`<span class=ch>${s}</span>`).join('')}<td class=mo>${a.d||'—'}<td><span class="ch${a.av?' r':''}">${AV[a.av]}</span><td>${a.psy}<td>${a.fo}<td>${esc(a.c)}<td><button onclick="editAg('${a.id}')">Modifier</button>`).join('')}
 function editAg(id){edit=S.ag.find(a=>a.id==id);R();scrollTo(0,0)}
 function saveAg(){const n=$('fn').value.trim();if(!n)return;
  const o={nom:n,g:+$('fg').value,ss:SS.filter((s,i)=>$('fs'+i).checked),d:$('fd').value,av:+$('fa').value,psy:$('fp').value,fo:$('ff').value,c:$('fc').value};
  if(edit&&edit.id){const a=S.ag.find(x=>x.id==edit.id),old=a.g;Object.assign(a,o);log(n,G[old],G[a.g],'Modification fiche',me.pseudo)}
  else{S.ag.push({id:uid(),...o});log(n,'—',G[o.g],'Ajout agent',me.pseudo)}
  edit=null;persist();R()}
-function promo(id){const a=S.ag.find(x=>x.id==id),t=+$('t'+id).value,R0=V().rang;
- if(t==a.g||(R0&&t<=R0))return;const old=a.g;a.g=t;
- log(a.nom,G[old],G[t],t<old?'Promotion':'Rétrogradation',`${me.pseudo} — ${$('m'+id).value||'sans motif'} (${$('d'+id).value})`);persist();R()}
-function addCv(){const a=S.ag.find(x=>x.id==$('ca').value);if(!a)return;
- S.cv.push({id:uid(),aid:a.id,nom:a.nom,mo:$('cm').value,d:$('cd').value,st:'Convoqué',dec:+$('cx').value,arch:false});
- log(a.nom,G[a.g],G[a.g],'Convocation',`${me.pseudo} — ${$('cm').value}`);persist();R()}
-function cvSet(id,k,v){S.cv.find(c=>c.id==id)[k]=v;persist()}
-function closeCv(id){const c=S.cv.find(x=>x.id==id),a=S.ag.find(x=>x.id==c.aid);
- if(a){const old=a.av;a.av=c.dec;log(a.nom,`Avert. ${old}`,`Avert. ${c.dec}`,'Sanction (convocation)',`${me.pseudo} — ${c.mo}`)}
- c.arch=true;c.cl=today();persist();R()}
-function pcalc(){const b=+$('pb').value||0,t=+$('pt').value||0,tot=Math.round(b*t/100),re=b-tot;
- const hg=HG.map(([g,p])=>[G[g],Math.round(re*p/100)]);window.cur={b,t,tot,re,hg};
- $('pv').innerHTML=`<div class=k><b>${ry(tot)}</b><span>Total primes agents</span></div><div class=k><b>${ry(re)}</b><span>Reste primes gestion</span></div>`+hg.map(h=>`<div class=k><b>${ry(h[1])}</b><span>${h[0]}</span></div>`).join('')}
-function archPr(){S.pr.push({per:$('pp').value,...cur});persist();R()}
+
+/* Montées en grade : liste à gauche, fiche + échelle des grades à droite */
+function fillMon(){const R0=V().rang,q=mq.toLowerCase();let h='',last=0;
+ S.ag.filter(a=>a.g>R0&&(!q||a.nom.toLowerCase().includes(q))).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom)).forEach(a=>{
+  if(a.g!=last){last=a.g;h+=`<div class="gh mo">${G[a.g].toUpperCase()}</div>`}
+  h+=`<button class="ag${sel==a.id?' on':''}" onclick="pick('${a.id}')"><span>${esc(a.nom)}</span><span title="Psy · Formation"><i class="dot${a.psy=='OK'?'':' o'}"></i><i class="dot${a.fo=='OK'?'':' o'}"></i></span></button>`});
+ $('ml').innerHTML=h||'<p class=mu>Aucun agent.</p>'}
+function pick(id){sel=id;tg=null;fillMon();drawDt()}
+function drawDt(){const el=$('dt'),a=S.ag.find(x=>x.id==sel),R0=V().rang;
+ if(!a||a.g<=R0){el.innerHTML='<p class=mu style="margin:0">Choisis un agent dans la liste pour le promouvoir ou le rétrograder.</p>';return}
+ const t=tg??a.g;let lad='';
+ for(let g=1;g<=8;g++)lad+=`<button class="st${g==a.g?' cur':''}${g==t&&t!=a.g?' tg':''}" ${R0&&g<=R0?'disabled':''} onclick="setTg(${g})"><em>${g}</em>${G[g]}<small>${g==a.g?'actuel':''}</small></button>`;
+ el.innerHTML=`<div class=dh><h3>${esc(a.nom)}</h3>${gc(a.g)}</div>
+ <div class=row style="margin-top:.5rem"><span class=ch>Test Psy · ${a.psy}</span><span class=ch>Formation Aux. · ${a.fo}</span><span class="ch${a.av?' r':''}">${AV[a.av]}</span><span class=ch>Entrée · ${a.d||'—'}</span></div>
+ <div class=lb>Grade visé</div><div class=lad>${lad}</div>
+ <div class="dir ${t<a.g?'up':t>a.g?'dn':''}">${G[a.g]} → ${G[t]}${t<a.g?' · Promotion':t>a.g?' · Rétrogradation':''}</div>
+ <div class=fr><label>Date de décision<input type=date id=dd value="${today()}"></label><label>Motif / commentaire<input id=dm placeholder="Raison de la décision"></label></div>
+ <div class=row><button class=pri ${t==a.g?'disabled':''} onclick=promo()>${t<a.g?'Valider la promotion':t>a.g?'Valider la rétrogradation':'Choisis un grade visé'}</button></div>`}
+function setTg(g){const m=$('dm').value,d=$('dd').value;tg=g;drawDt();$('dm').value=m;$('dd').value=d}
+function promo(){const a=S.ag.find(x=>x.id==sel),R0=V().rang;if(!a||tg==null||tg==a.g||(R0&&tg<=R0))return;
+ const old=a.g;a.g=tg;log(a.nom,G[old],G[tg],tg<old?'Promotion':'Rétrogradation',`${me.pseudo} — ${$('dm').value||'sans motif'} (${$('dd').value})`);tg=null;persist();R()}
+
+/* Primes : 5 agents, nom + montant rapporté */
+function pc(){const d=S.pd,pt=a=>Math.round((+a.r||0)*d.t/100),b=d.ags.reduce((s,a)=>s+(+a.r||0),0),tot=d.ags.reduce((s,a)=>s+pt(a),0),re=b-tot;
+ return{b,tot,re,pt,hg:HG.map(([g,p])=>[G[g],Math.round(re*p/100)])}}
+function pcalc(){const c=pc();S.pd.ags.forEach((a,i)=>$('pp'+i).textContent=ry(c.pt(a)));
+ $('ps').innerHTML=`<div class="k ac"><b>${ry(c.b)}</b><span>Budget total rapporté</span></div><div class=k><b>${ry(c.tot)}</b><span>Total primes agents</span></div><div class=k><b>${ry(c.re)}</b><span>Reste primes gestion</span></div>`+c.hg.map(h=>`<div class=k><b>${ry(h[1])}</b><span>${h[0]}</span></div>`).join('')}
+function pdSet(k,v){S.pd[k]=v;pcalc();sv()}
+function pdAg(i,k,v){S.pd.ags[i][k]=k=='r'?+v:v;pcalc();sv()}
+function pdAdd(){S.pd.ags.push({n:'',r:0});save();R()}
+function pdDel(i){S.pd.ags.splice(i,1);save();R()}
+function archPr(){const d=S.pd,c=pc();S.pr.push({per:d.per||'—',b:c.b,t:d.t,tot:c.tot,re:c.re,ags:d.ags.filter(a=>a.n||a.r).map(a=>({n:a.n,r:+a.r||0,p:c.pt(a)})),hg:c.hg});
+ d.per='';d.ags.forEach(a=>a.r=0);persist();R()}
+
 function addUs(){const p=$('up').value.trim(),c=$('uc').value;if(!p||!c)return;
  const tabs=Object.keys(TABS).filter(k=>k!='acc'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
  if(u){u.code=c;u.rang=+$('ur').value;u.tabs=tabs}else S.us.push({pseudo:p,code:c,rang:+$('ur').value,sup:false,tabs});
