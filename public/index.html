@@ -77,7 +77,7 @@ const GC=[0,'#000000','#8E7CC3','#1155CC','#3D85C6','#CC0000','#DF6666','#E69138
 const SS=['Recrutement & Formation','Enquête','U.I.C'];
 const AV=['0 - Aucun rappel','1 - Avertissement verbal','2 - Blâme','3 - Mise à Pied'];
 const PS=['OK','À faire','—'];
-const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',prim:'Primes',cer:'Préparation cérémonie',logs:'Logs',acc:'Gestion des accès'};
+const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',reu:'Réunion montées',prim:'Primes',cer:'Préparation cérémonie',logs:'Logs',acc:'Gestion des accès'};
 const HG=[[1,17.5],[2,15],[3,100/15],[4,5]];
 const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -90,7 +90,7 @@ const lg=l=>{const i=G.indexOf(l.n);if(i>0)return i;const a=S.ag.find(x=>x.nom==
 const so=(a,v)=>a.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('');
 const io=(a,v)=>a.map((x,i)=>`<option value="${i}"${i==v?' selected':''}>${esc(x)}</option>`).join('');
 const go_=(v,min)=>{let h='';for(let g=min;g<=8;g++)h+=`<option value="${g}"${g==v?' selected':''}>${G[g]}</option>`;return h};
-let S,me,pv=null,tab='dash',mode='local',F={q:'',g:'',s:''},edit=null,fx=0,sel=null,tg=null,mq='',tm,cc=0;
+let S,me,pv=null,tab='dash',mode='local',F={q:'',g:'',s:''},edit=null,fx=0,sel=null,tg=null,mq='',tm,cc=0,dl=null,da=0,rc=null;
 
 const draft=()=>({per:'',t:25,ags:[0,1,2,3,4].map(()=>({n:'',r:0}))});
 function seed(){
@@ -106,10 +106,10 @@ function seed(){
   ...L(7,'Aiku Amano,Akihiro Aragawa,Akira Kuro,Aretsu Shinome,Haruki Aizawa,Kagetsu Hayate,Kioto Kori,Kosie Akato,Koza Shinome,Kuro Kasumi,Miwako H. Kurayami,Muko Jin,Raijin Kurokawa,Raizen Kuroda,Samori Ikeda,Shugo Amano,Toya Toshiki,Yùu Hoshikawa,Zanka Kasumi,Zhen Hyuga'),
   ...L(8,'Akahiro Okazu,Asaki Gomon,Ashiiro Aesaki,Ashura Uchiha,Azo Ento,Jin Seiji,Kyozen Takero,Raizen Kuroda,Yuki Amar,Zuto Kyo')];
  ag.find(a=>a.nom=='Haruki Aizawa').av=2;
- return{ag,logs:[],cer:[],cp:{done:{}},us:[{pseudo:'admin',code:'admin1234',must:true,rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
+ return{ag,logs:[],cer:[],cp:{done:{}},re:{open:false,props:[]},us:[{pseudo:'admin',code:'admin1234',must:true,rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
   pr:[{per:'22/11-27/11',b:1390500,t:25,tot:610750,re:779750,ags:[],hg:[['Commandant',136456],['Lieutenant',116963],['Sergent',51983],['Coordinateur',38988]]}]};
 }
-const norm=s=>{delete s.cv;s.cer=s.cer||[];s.cp=s.cp||{done:{}};s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
+const norm=s=>{delete s.cv;s.cer=s.cer||[];s.cp=s.cp||{done:{}};s.re=s.re||{open:false,props:[]};s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
 async function load(){
  try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();mode='netlify';return j&&j.ag?norm(j):seed()}}catch(e){}
  try{const l=localStorage.getItem('konoha');if(l)return norm(JSON.parse(l))}catch(e){}
@@ -124,7 +124,9 @@ const persist=async()=>{toast();await save()};
 const sv=()=>{clearTimeout(tm);tm=setTimeout(save,600)};
 const log=(ag,o,n,t,by)=>S.logs.push({t:new Date().toLocaleString('fr-FR'),ts:Date.now(),ag,o,n,ty:t,by});
 const ALL=()=>Object.keys(TABS);
-const V=()=>pv!=null?{pseudo:me.pseudo,rang:pv==1?0:pv,rk:pv,sup:false,tabs:pv==1?ALL():ALL().filter(t=>t!='acc'&&t!='cer')}:(me.sup||me.rang==1)?{...me,rang:0,rk:me.rang,tabs:ALL()}:{...me,tabs:me.tabs.filter(t=>t!='cer'&&t!='acc')};
+const V0=()=>pv!=null?{pseudo:me.pseudo,rang:pv==1?0:pv,rk:pv,sup:false,tabs:pv==1?ALL():ALL().filter(t=>t!='acc'&&t!='cer')}:(me.sup||me.rang==1)?{...me,rang:0,rk:me.rang,tabs:ALL()}:{...me,tabs:me.tabs.filter(t=>t!='cer'&&t!='acc')};
+const V=()=>{const v=V0(),r=v.rk||v.rang;v.tabs=v.tabs.filter(t=>t!='reu');
+ if(r<=1||(r<=5&&S.re.open)){const i=v.tabs.indexOf('mon');v.tabs.splice(i<0?v.tabs.length:i+1,0,'reu')}return v};
 
 function loginView(){$('app').innerHTML=`<div id=lg class=pn><div class=br style="margin-bottom:1rem"><span class=mo>KONOHA</span><b>Commandement</b></div><p class=mu>Police de Konoha · accès réservé</p>
 <input id=lp placeholder="Pseudo" autocomplete=username><input id=lc type=password placeholder="Code d'accès" autocomplete=current-password>
@@ -144,7 +146,7 @@ function logout(){me=null;try{localStorage.removeItem('kses')}catch(e){}loginVie
 
 function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
  $('app').innerHTML=`<div class=app><aside><div class=br><span class=mo>KONOHA</span><b>Commandement</b></div>
- <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;cc=0;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
+ <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;cc=0;dl=null;da=0;rc=null;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
  <div class=us><span>${v.rk||v.rang?nm(me.pseudo,v.rk||v.rang):esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rk||v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
  ${me.sup?`<select onchange="pv=this.value===''?null:+this.value;R()" title="Aperçu du rôle"><option value="">Aperçu : Super-Admin</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${pv==i+1?' selected':''}>Aperçu : ${g}</option>`).join('')}</select>`:''}
  <button onclick=logout()>Quitter</button></div></aside>
@@ -187,16 +189,28 @@ cer(){const d=cerData(),dn=k=>!!S.cp.done[k],f=t=>new Date(t).toLocaleDateString
  <div class=pn><h3>Clôturer la cérémonie</h3><p class=mu style="margin-top:0">Une fois la cérémonie terminée, la prochaine période repartira de zéro.</p>
  <div class=row><button class="${cc?'dng':'pri'}" onclick="cc?doClose():(cc=1,R())">${cc?'Confirmer la clôture ?':'Clôturer la cérémonie'}</button>${cc?'<button onclick="cc=0;R()">Annuler</button>':''}</div>
  ${S.cer.length?`<div class=row>${S.cer.slice().reverse().map(c=>`<span class=ch>${f(c.ts)} · ${esc(c.by)}</span>`).join('')}</div>`:''}</div>`},
-logs(){return`<div class=pn>${logTable(S.logs.slice().reverse())}</div>`},
+logs(){const del=V().rang==0,L=S.logs.map((l,i)=>({...l,i})).reverse();
+ return`<div class=pn>${del&&S.logs.length?`<div class=row style="margin-top:0"><button class=dng onclick="da?clearLogs():(da=1,R())">${da?'Confirmer : tout supprimer':'Vider tous les logs'}</button>${da?'<button onclick="da=0;R()">Annuler</button>':''}</div>`:''}${logTable(L,del)}</div>`},
+reu(){const R0=V().rang,R=S.re,P=R.props;
+ if(!R.open)return`<div class=pn><p class=mu style="margin-top:0">Aucune réunion en cours. Quand elle démarre, les Chefs d'Unité et au-dessus voient cet onglet.</p><div class=row><button class=pri onclick=reStart()>Démarrer une réunion</button></div></div>`;
+ const ag=S.ag.filter(a=>a.g>R0).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom));
+ return`<p class=mu style="margin-top:-.6rem">Réunion en cours, visible par les Chefs d'Unité et au-dessus. Rien n'est appliqué avant la validation finale par un Commandant.</p>
+ <div class=pn><h3>Proposer un changement</h3><div class=fr><label>Agent<select id=ra>${ag.map(a=>`<option value="${a.id}">${esc(a.nom)} (${G[a.g]})</option>`).join('')}</select></label>
+ <label>Grade visé<select id=rt>${go_(0,R0+1)}</select></label><label>Motif<input id=rm placeholder="Raison"></label><button class=pri onclick=reAdd()>Proposer</button></div></div>
+ <div class=pn><h3>Décisions proposées (${P.length})</h3><div class=w><table><thead><tr><th>Agent<th>Changement<th>Type<th>Motif<th>Proposé par<th></thead><tbody>
+ ${P.map(p=>`<tr><td>${nm(p.nom,p.from)}<td>${G[p.from]} → ${G[p.to]}<td><span class=ch>${p.to<p.from?'Promotion':'Rétrogradation'}</span><td>${esc(p.mo)||'—'}<td>${esc(p.by)}<td>${p.by==me.pseudo||R0==0?`<button class=ic onclick="reDel('${p.id}')" title="Retirer">×</button>`:''}`).join('')||'<tr><td colspan=6 class=mu>Aucune décision proposée pour le moment.'}</tbody></table></div></div>
+ ${R0==0?`<div class=pn><h3>Fin de réunion</h3><p class=mu style="margin-top:0">La validation applique toutes les décisions au recensement et aux logs, puis ferme la réunion.</p><div class=row>
+ <button class=pri onclick="rc=='v'?applyReu():(rc='v',R())">${rc=='v'?'Confirmer : appliquer '+P.length+' décision(s)':'Valider la réunion'}</button>
+ <button class=dng onclick="rc=='x'?reCancel():(rc='x',R())">${rc=='x'?'Confirmer l\u2019annulation':'Annuler la réunion'}</button>${rc?'<button onclick="rc=null;R()">Retour</button>':''}</div></div>`:''}`},
 acc(){return`<div class=pn><p class=mu style="margin-top:0">Enregistrer un pseudo existant met à jour son code, son rang et ses onglets.</p><div class=fr>
  <label>Pseudo<input id=up></label><label>Code d'accès<input id=uc></label><label>Rang<select id=ur>${go_(3,1)}</select></label></div>
- <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc'&&k!='cer').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
+ <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc'&&k!='cer'&&k!='reu').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
  <div class=row><label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=um checked style="width:auto">Forcer le changement de code à la première connexion</label></div>
  <div class=row><button class=pri onclick=addUs()>Enregistrer l'accès</button></div></div>
  <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${u.sup?esc(u.pseudo):nm(u.pseudo,u.rang)}${u.must?' <span class=ch>code à changer</span>':''}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.sup||u.rang==1?'<span class=ch>Tous les onglets</span>':u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
 };
 
-function logTable(L){return`<div class=w><table><thead><tr><th>Date & Heure<th>Agent<th>Ancien grade<th>Nouveau grade<th>Action<th>Auteur / Motif</thead><tbody>${L.map(l=>`<tr><td class=mo>${l.t}<td>${nm(l.ag,lg(l))}<td>${esc(l.o)}<td>${esc(l.n)}<td><span class=ch>${esc(l.ty)}</span><td>${esc(l.by)}`).join('')||'<tr><td colspan=6 class=mu>Aucune entrée.'}</tbody></table></div>`}
+function logTable(L,del){return`<div class=w><table><thead><tr><th>Date & Heure<th>Agent<th>Ancien grade<th>Nouveau grade<th>Action<th>Auteur / Motif${del?'<th>':''}</thead><tbody>${L.map(l=>`<tr><td class=mo>${l.t}<td>${nm(l.ag,lg(l))}<td>${esc(l.o)}<td>${esc(l.n)}<td><span class=ch>${esc(l.ty)}</span><td>${esc(l.by)}${del?`<td><button class=ic onclick="dl===${l.i}?delLog(${l.i}):(dl=${l.i},R())">${dl===l.i?'Supprimer ?':'×'}</button>`:''}`).join('')||'<tr><td colspan=6 class=mu>Aucune entrée.'}</tbody></table></div>`}
 
 function recForm(){const a=edit||{nom:'',g:8,ss:[],d:today(),av:0,psy:'—',fo:'—',c:''};
  return`<div class=pn><h3>${edit&&edit.id?'Modifier l\'agent':'Ajouter un agent'}</h3><div class=fr>
@@ -252,7 +266,7 @@ function archPr(){const d=S.pd,c=pc();S.pr.push({ts:Date.now(),per:d.per||'—',
 /* Préparation cérémonie */
 const lts=l=>{if(l.ts)return l.ts;const m=/(\d+)\/(\d+)\/(\d+)/.exec(l.t||'');return m?new Date(+m[3],m[2]-1,+m[1]).getTime():0};
 function cerData(){const last=S.cer.length?S.cer[S.cer.length-1].ts:0;
- const L=S.logs.map((l,i)=>({...l,k:'l'+i})).filter(l=>(l.ty=='Promotion'||l.ty=='Rétrogradation')&&(!last||lts(l)>last));
+ const L=S.logs.map((l,i)=>({...l,k:'l'+(l.ts||i)})).filter(l=>(l.ty=='Promotion'||l.ty=='Rétrogradation')&&(!last||lts(l)>last));
  const P=S.pr.map((p,i)=>({...p,k:'p'+i})).filter(p=>!last||(p.ts||0)>last);
  return{last,L,P}}
 function cerText(d){const f=t=>new Date(t).toLocaleDateString('fr-FR'),o=[`CÉRÉMONIE — du ${d.last?f(d.last):'début'} au ${f(Date.now())}`,''];
@@ -267,12 +281,27 @@ function cerText(d){const f=t=>new Date(t).toLocaleDateString('fr-FR'),o=[`CÉR�
 function cpTick(k,v){S.cp.done[k]=v;save();R()}
 function cpCopy(){const t=$('ct');t.select();try{navigator.clipboard.writeText(t.value);toast('Copié')}catch(e){try{document.execCommand('copy');toast('Copié')}catch(x){}}}
 function doClose(){const d=cerData();S.cer.push({ts:Date.now(),by:me.pseudo,n:d.L.length,p:d.P.length});S.cp.done={};cc=0;persist();R()}
+/* Synchro et actions partagées */
+async function mut(fn){if(mode=='netlify')try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();if(j&&j.ag){S=norm(j);me=S.us.find(u=>u.pseudo==me.pseudo)||me}}}catch(e){}
+ fn();await persist();R()}
+let poll;function startPoll(){clearInterval(poll);if(mode!='netlify')return;poll=setInterval(async()=>{if(tab!='reu'||!me)return;const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
+ try{const r=await fetch('/.netlify/functions/data'),j=await r.json();if(j&&j.ag&&JSON.stringify(j.re)!=JSON.stringify(S.re)){S=norm(j);me=S.us.find(u=>u.pseudo==me.pseudo)||me;R()}}catch(e){}},5000)}
+function delLog(i){mut(()=>{S.logs.splice(i,1);dl=null})}
+function clearLogs(){mut(()=>{S.logs=[];da=0})}
+function reStart(){mut(()=>{S.re={open:true,props:[]}})}
+function reCancel(){mut(()=>{S.re={open:false,props:[]};rc=null})}
+function reDel(id){mut(()=>{S.re.props=S.re.props.filter(p=>p.id!=id)})}
+function reAdd(){const aid=$('ra').value,to=+$('rt').value,a=S.ag.find(x=>x.id==aid),R0=V().rang;
+ if(!a||a.g<=R0||to<=R0||to==a.g)return toast('Choisis un changement valide');const by=me.pseudo,mo=$('rm').value;
+ mut(()=>{S.re.props=S.re.props.filter(p=>p.aid!=aid);S.re.props.push({id:uid(),aid,nom:a.nom,from:a.g,to,mo,by})})}
+function applyReu(){mut(()=>{S.re.props.forEach(p=>{const a=S.ag.find(x=>x.id==p.aid);if(!a||a.g==p.to)return;const old=a.g;a.g=p.to;
+  log(a.nom,G[old],G[p.to],p.to<old?'Promotion':'Rétrogradation',`${p.by} — ${p.mo||'sans motif'} (réunion, validé par ${me.pseudo})`)});S.re={open:false,props:[]};rc=null})}
 function addUs(){const p=$('up').value.trim(),c=$('uc').value;if(!p||!c)return;
- const tabs=Object.keys(TABS).filter(k=>k!='acc'&&k!='cer'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
+ const tabs=Object.keys(TABS).filter(k=>k!='acc'&&k!='cer'&&k!='reu'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
  if(u&&u.sup&&!me.sup)return;if(u){u.code=c;u.must=$('um').checked;u.rang=+$('ur').value;u.tabs=tabs}else S.us.push({pseudo:p,code:c,rang:+$('ur').value,sup:false,must:$('um').checked,tabs});
  persist();R()}
 function delUs(p){S.us=S.us.filter(u=>u.pseudo!=p);persist();R()}
 
-load().then(s=>{S=s;let p=null;try{p=localStorage.getItem('kses')}catch(e){}
+load().then(s=>{S=s;startPoll();let p=null;try{p=localStorage.getItem('kses')}catch(e){}
  const u=p&&S.us.find(x=>x.pseudo==p);if(u){me=u;u.must?pwView():R()}else loginView()});
 </script></body></html>
