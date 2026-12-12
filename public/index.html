@@ -90,7 +90,7 @@ const lg=l=>{const i=G.indexOf(l.n);if(i>0)return i;const a=S.ag.find(x=>x.nom==
 const so=(a,v)=>a.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('');
 const io=(a,v)=>a.map((x,i)=>`<option value="${i}"${i==v?' selected':''}>${esc(x)}</option>`).join('');
 const go_=(v,min)=>{let h='';for(let g=min;g<=8;g++)h+=`<option value="${g}"${g==v?' selected':''}>${G[g]}</option>`;return h};
-let S,me,pv=null,tab='dash',mode='local',F={q:'',g:'',s:''},edit=null,fx=0,sel=null,tg=null,mq='',tm,cc=0,dl=null,da=0,rc=null;
+let S,me,pv=null,tab='dash',mode='local',F={q:'',g:'',s:''},edit=null,fx=0,sel=null,tg=null,mq='',tm,cc=0,dl=null,da=0,rc=null,ad=null;
 
 const draft=()=>({per:'',t:25,ags:[0,1,2,3,4].map(()=>({n:'',r:0}))});
 function seed(){
@@ -106,10 +106,10 @@ function seed(){
   ...L(7,'Aiku Amano,Akihiro Aragawa,Akira Kuro,Aretsu Shinome,Haruki Aizawa,Kagetsu Hayate,Kioto Kori,Kosie Akato,Koza Shinome,Kuro Kasumi,Miwako H. Kurayami,Muko Jin,Raijin Kurokawa,Raizen Kuroda,Samori Ikeda,Shugo Amano,Toya Toshiki,Yùu Hoshikawa,Zanka Kasumi,Zhen Hyuga'),
   ...L(8,'Akahiro Okazu,Asaki Gomon,Ashiiro Aesaki,Ashura Uchiha,Azo Ento,Jin Seiji,Kyozen Takero,Raizen Kuroda,Yuki Amar,Zuto Kyo')];
  ag.find(a=>a.nom=='Haruki Aizawa').av=2;
- return{ag,logs:[],cer:[],cp:{done:{}},re:{open:false,props:[]},us:[{pseudo:'admin',code:'admin1234',must:true,rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
+ return{ag,logs:[],cer:[],cp:{done:{}},re:{open:false,props:[]},dr:[],us:[{pseudo:'admin',code:'admin1234',must:true,rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
   pr:[{per:'22/11-27/11',b:1390500,t:25,tot:610750,re:779750,ags:[],hg:[['Commandant',136456],['Lieutenant',116963],['Sergent',51983],['Coordinateur',38988]]}]};
 }
-const norm=s=>{delete s.cv;s.cer=s.cer||[];s.cp=s.cp||{done:{}};s.re=s.re||{open:false,props:[]};s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
+const norm=s=>{delete s.cv;s.cer=s.cer||[];s.cp=s.cp||{done:{}};s.re=s.re||{open:false,props:[]};s.dr=s.dr||[];s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
 async function load(){
  try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();mode='netlify';return j&&j.ag?norm(j):seed()}}catch(e){}
  try{const l=localStorage.getItem('konoha');if(l)return norm(JSON.parse(l))}catch(e){}
@@ -146,7 +146,7 @@ function logout(){me=null;try{localStorage.removeItem('kses')}catch(e){}loginVie
 
 function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
  $('app').innerHTML=`<div class=app><aside><div class=br><span class=mo>KONOHA</span><b>Commandement</b></div>
- <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;cc=0;dl=null;da=0;rc=null;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
+ <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;cc=0;dl=null;da=0;rc=null;ad=null;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
  <div class=us><span>${v.rk||v.rang?nm(me.pseudo,v.rk||v.rang):esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rk||v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
  ${me.sup?`<select onchange="pv=this.value===''?null:+this.value;R()" title="Aperçu du rôle"><option value="">Aperçu : Super-Admin</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${pv==i+1?' selected':''}>Aperçu : ${g}</option>`).join('')}</select>`:''}
  <button onclick=logout()>Quitter</button></div></aside>
@@ -166,7 +166,7 @@ rec(){return recForm()+`<div class=pn><div class=row style="margin-top:0">
  <div class=w><table><thead><tr><th>Nom<th>Grade<th>Sous-section<th>Entrée<th>Avert.<th>Test Psy<th>Form. Aux.<th>Commentaires<th></thead><tbody id=rt></tbody></table></div></div>`},
 mon(){const R0=V().rang;
  return`<p class=mu style="margin-top:-.6rem">${R0?`Vous gérez les grades inférieurs à ${G[R0]}.`:'Vue complète, sans restriction.'}</p>
- <div class=split><div class=pn><input id=mq placeholder="Rechercher un agent" style="width:100%" value="${esc(mq)}" oninput="mq=this.value;fillMon()"><div class=ml id=ml></div></div><div class=pn id=dt></div></div>`},
+ ${pendPanel()}<div class=split><div class=pn><input id=mq placeholder="Rechercher un agent" style="width:100%" value="${esc(mq)}" oninput="mq=this.value;fillMon()"><div class=ml id=ml></div></div><div class=pn id=dt></div></div>`},
 prim(){const d=S.pd;
  return`<div class=pn><div class=fr><label>Période<input value="${esc(d.per)}" placeholder="ex. 22/11-27/11" oninput="pdSet('per',this.value)"></label>
  <label>Taux prime agent (%)<input type=number value="${d.t}" oninput="pdSet('t',+this.value)"></label></div>
@@ -220,9 +220,9 @@ function recForm(){const a=edit||{nom:'',g:8,ss:[],d:today(),av:0,psy:'—',fo:'
  <label>Commentaires<input id=fc value="${esc(a.c)}"></label></div>
  <div class=row>${SS.map((s,i)=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=fs${i} style="width:auto"${a.ss.includes(s)?' checked':''}>${s}</label>`).join('')}
  <button class=pri onclick=saveAg()>Enregistrer</button>${edit?'<button onclick="edit=null;R()">Annuler</button>':''}</div></div>`}
-function fillRec(){const q=F.q.toLowerCase();
+function fillRec(){const q=F.q.toLowerCase(),can=V().rang==0;
  $('rt').innerHTML=S.ag.filter(a=>(!q||a.nom.toLowerCase().includes(q))&&(!F.g||a.g==F.g)&&(!F.s||a.ss.includes(F.s))).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom))
- .map(a=>`<tr><td>${nm(a.nom,a.g)}<td>${gc(a.g)}<td>${a.ss.map(s=>`<span class=ch>${s}</span>`).join('')}<td class=mo>${a.d||'—'}<td><span class="ch${a.av?' r':''}">${AV[a.av]}</span><td>${a.psy}<td>${a.fo}<td>${esc(a.c)}<td><button onclick="editAg('${a.id}')">Modifier</button>`).join('')}
+ .map(a=>`<tr><td>${nm(a.nom,a.g)}<td>${gc(a.g)}<td>${a.ss.map(s=>`<span class=ch>${s}</span>`).join('')}<td class=mo>${a.d||'—'}<td><span class="ch${a.av?' r':''}">${AV[a.av]}</span><td>${a.psy}<td>${a.fo}<td>${esc(a.c)}<td><button onclick="editAg('${a.id}')">Modifier</button>${can?` <button class=dng onclick="ad==='${a.id}'?delAg('${a.id}'):(ad='${a.id}',fillRec())">${ad===a.id?'Retirer ?':'Retirer'}</button>`:''}`).join('')}
 function editAg(id){edit=S.ag.find(a=>a.id==id);R();scrollTo(0,0)}
 function saveAg(){const n=$('fn').value.trim();if(!n)return;
  const o={nom:n,g:+$('fg').value,ss:SS.filter((s,i)=>$('fs'+i).checked),d:$('fd').value,av:+$('fa').value,psy:$('fp').value,fo:$('ff').value,c:$('fc').value};
@@ -233,20 +233,20 @@ function saveAg(){const n=$('fn').value.trim();if(!n)return;
 /* Montées en grade : liste à gauche, fiche + échelle des grades à droite */
 function fillMon(){const R0=V().rang,q=mq.toLowerCase();let h='',last=0;
  S.ag.filter(a=>a.g>R0&&(!q||a.nom.toLowerCase().includes(q))).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom)).forEach(a=>{
-  if(a.g!=last){last=a.g;h+=`<div class="gh mo">${G[a.g].toUpperCase()}</div>`}
-  h+=`<button class="ag${sel==a.id?' on':''}" onclick="pick('${a.id}')"><span>${nm(a.nom,a.g)}</span><span title="Psy · Formation"><i class="dot${a.psy=='OK'?'':' o'}"></i><i class="dot${a.fo=='OK'?'':' o'}"></i></span></button>`});
+  const p=S.dr.find(x=>x.aid==a.id);if(a.g!=last){last=a.g;h+=`<div class="gh mo">${G[a.g].toUpperCase()}</div>`}
+  h+=`<button class="ag${sel==a.id?' on':''}" onclick="pick('${a.id}')"><span>${nm(a.nom,a.g)}${p?` <span class=ch>→ ${G[p.to]}</span>`:''}</span><span title="Psy · Formation"><i class="dot${a.psy=='OK'?'':' o'}"></i><i class="dot${a.fo=='OK'?'':' o'}"></i></span></button>`});
  $('ml').innerHTML=h||'<p class=mu>Aucun agent.</p>'}
 function pick(id){sel=id;tg=null;fillMon();drawDt()}
 function drawDt(){const el=$('dt'),a=S.ag.find(x=>x.id==sel),R0=V().rang;
  if(!a||a.g<=R0){el.innerHTML='<p class=mu style="margin:0">Choisis un agent dans la liste pour le promouvoir ou le rétrograder.</p>';return}
- const t=tg??a.g;let lad='';
+ const pe=S.dr.find(x=>x.aid==a.id),t=tg??(pe?pe.to:a.g);let lad='';
  for(let g=1;g<=8;g++)lad+=`<button class="st${g==a.g?' cur':''}${g==t&&t!=a.g?' tg':''}" ${R0&&g<=R0?'disabled':''} onclick="setTg(${g})"><em>${g}</em>${G[g]}<small>${g==a.g?'actuel':''}</small></button>`;
  el.innerHTML=`<div class=dh><h3>${nm(a.nom,a.g)}</h3>${gc(a.g)}</div>
  <div class=row style="margin-top:.5rem"><span class=ch>Test Psy · ${a.psy}</span><span class=ch>Formation Aux. · ${a.fo}</span><span class="ch${a.av?' r':''}">${AV[a.av]}</span><span class=ch>Entrée · ${a.d||'—'}</span></div>
  <div class=lb>Grade visé</div><div class=lad>${lad}</div>
  <div class="dir ${t<a.g?'up':t>a.g?'dn':''}">${G[a.g]} → ${G[t]}${t<a.g?' · Promotion':t>a.g?' · Rétrogradation':''}</div>
- <div class=fr><label>Date de décision<input type=date id=dd value="${today()}"></label><label>Motif / commentaire<input id=dm placeholder="Raison de la décision"></label></div>
- <div class=row><button class=pri ${t==a.g?'disabled':''} onclick=promo()>${t<a.g?'Valider la promotion':t>a.g?'Valider la rétrogradation':'Choisis un grade visé'}</button></div>`}
+ <div class=fr><label>Date de décision<input type=date id=dd value="${pe?pe.d:today()}"></label><label>Motif / commentaire<input id=dm placeholder="Raison de la décision" value="${esc(pe?pe.mo:'')}"></label></div>
+ <div class=row><button class=pri ${t==a.g?'disabled':''} onclick=stage()>${pe?'Mettre à jour la décision':'Mettre en attente'}</button>${pe?`<button class=dng onclick="unstage('${a.id}')">Retirer la décision en attente</button>`:''}</div>`}
 function setTg(g){const m=$('dm').value,d=$('dd').value;tg=g;drawDt();$('dm').value=m;$('dd').value=d}
 function promo(){const a=S.ag.find(x=>x.id==sel),R0=V().rang;if(!a||tg==null||tg==a.g||(R0&&tg<=R0))return;
  const old=a.g;a.g=tg;log(a.nom,G[old],G[tg],tg<old?'Promotion':'Rétrogradation',`${me.pseudo} — ${$('dm').value||'sans motif'} (${$('dd').value})`);tg=null;persist();R()}
@@ -286,6 +286,21 @@ async function mut(fn){if(mode=='netlify')try{const r=await fetch('/.netlify/fun
  fn();await persist();R()}
 let poll;function startPoll(){clearInterval(poll);if(mode!='netlify')return;poll=setInterval(async()=>{if(tab!='reu'||!me)return;const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
  try{const r=await fetch('/.netlify/functions/data'),j=await r.json();if(j&&j.ag&&JSON.stringify(j.re)!=JSON.stringify(S.re)){S=norm(j);me=S.us.find(u=>u.pseudo==me.pseudo)||me;R()}}catch(e){}},5000)}
+/* Montées en grade : décisions en attente puis validation finale */
+function pendPanel(){const R0=V().rang,D=S.dr;if(!D.length)return'';const mine=D.filter(x=>R0==0||x.by==me.pseudo);
+ return`<div class=pn><h3>Changements en attente (${D.length})</h3><p class=mu style="margin-top:0">Rien n'est modifié tant que tu n'as pas validé. La validation met à jour le recensement et les logs d'un coup.</p>
+ <div class=w><table><thead><tr><th>Agent<th>Changement<th>Type<th>Motif<th>Date<th>Par<th></thead><tbody>
+ ${D.map(p=>`<tr><td>${nm(p.nom,p.from)}<td>${G[p.from]} → ${G[p.to]}<td><span class=ch>${p.to<p.from?'Promotion':'Rétrogradation'}</span><td>${esc(p.mo)||'—'}<td class=mo>${p.d}<td>${esc(p.by)}<td>${p.by==me.pseudo||R0==0?`<button class=ic onclick="unstage('${p.aid}')" title="Retirer">×</button>`:''}`).join('')}</tbody></table></div>
+ <div class=row><button class=pri ${mine.length?'':'disabled'} onclick="rc=='f'?applyDr():(rc='f',R())">${rc=='f'?'Confirmer : appliquer '+mine.length+' changement(s)':'Valider tout ('+mine.length+')'}</button>${rc=='f'?'<button onclick="rc=null;R()">Retour</button>':''}</div></div>`}
+function stage(){const a=S.ag.find(x=>x.id==sel),R0=V().rang,pe=S.dr.find(x=>x.aid==sel),to=tg??(pe?pe.to:null);
+ if(!a||to==null||to==a.g||(R0&&to<=R0))return;const d=$('dd').value,mo=$('dm').value,by=me.pseudo;
+ mut(()=>{S.dr=S.dr.filter(x=>x.aid!=a.id);S.dr.push({id:uid(),aid:a.id,nom:a.nom,from:a.g,to,d,mo,by});tg=null})}
+function unstage(id){mut(()=>{S.dr=S.dr.filter(x=>x.aid!=id)})}
+function applyDr(){const R0=V().rang;mut(()=>{const mine=S.dr.filter(x=>R0==0||x.by==me.pseudo);
+ mine.forEach(p=>{const a=S.ag.find(x=>x.id==p.aid);if(!a||a.g==p.to)return;const old=a.g;a.g=p.to;
+  log(a.nom,G[old],G[p.to],p.to<old?'Promotion':'Rétrogradation',`${p.by} — ${p.mo||'sans motif'} (${p.d})${p.by!=me.pseudo?', validé par '+me.pseudo:''}`)});
+ S.dr=S.dr.filter(x=>!mine.includes(x));rc=null})}
+function delAg(id){if(V().rang!=0)return;mut(()=>{const a=S.ag.find(x=>x.id==id);if(a){S.ag=S.ag.filter(x=>x.id!=id);log(a.nom,G[a.g],'—','Retrait agent',me.pseudo)}ad=null})}
 function delLog(i){mut(()=>{S.logs.splice(i,1);dl=null})}
 function clearLogs(){mut(()=>{S.logs=[];da=0})}
 function reStart(){mut(()=>{S.re={open:true,props:[]}})}
