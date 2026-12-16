@@ -282,7 +282,9 @@ function cpTick(k,v){S.cp.done[k]=v;save();R()}
 function cpCopy(){const t=$('ct');t.select();try{navigator.clipboard.writeText(t.value);toast('Copié')}catch(e){try{document.execCommand('copy');toast('Copié')}catch(x){}}}
 function doClose(){const d=cerData();S.cer.push({ts:Date.now(),by:me.pseudo,n:d.L.length,p:d.P.length});S.cp.done={};cc=0;persist();R()}
 /* Synchro et actions partagées */
-async function mut(fn){if(mode=='netlify')try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();if(j&&j.ag){S=norm(j);me=S.us.find(u=>u.pseudo==me.pseudo)||me}}}catch(e){}
+let mq_=Promise.resolve();
+function mut(fn){mq_=mq_.then(()=>mut_(fn)).catch(()=>{});return mq_}
+async function mut_(fn){if(mode=='netlify')try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();if(j&&j.ag){S=norm(j);me=S.us.find(u=>u.pseudo==me.pseudo)||me}}}catch(e){}
  fn();await persist();R()}
 let poll;function startPoll(){clearInterval(poll);if(mode!='netlify')return;poll=setInterval(async()=>{if(tab!='reu'||!me)return;const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
  try{const r=await fetch('/.netlify/functions/data'),j=await r.json();if(j&&j.ag&&JSON.stringify(j.re)!=JSON.stringify(S.re)){S=norm(j);me=S.us.find(u=>u.pseudo==me.pseudo)||me;R()}}catch(e){}},5000)}
