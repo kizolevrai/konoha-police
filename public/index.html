@@ -2,6 +2,8 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Commandement Konoha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0d1015;--s1:#141920;--s2:#1b212b;--ln:#252d39;--tx:#e8ecf1;--mu:#7f8b9b;--ac:#ff6a4d;--ok:#4fd1a1;--wa:#f2b84b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -12,7 +14,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mo{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}.mu{color:var(--mu)}
 h2{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;margin:.1em 0 1rem}
 h3{font-size:1rem;font-weight:600;margin:.1em 0 .7rem}
-.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 aside{position:sticky;top:0;align-self:start;height:100vh;padding:1.3rem .9rem;border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:1.4rem;background:#0a0c10}
 .br{display:flex;flex-direction:column;padding-left:.5rem;border-left:3px solid var(--ac)}.br span{font-size:.7rem;color:var(--mu);letter-spacing:.2em}.br b{font-size:1.15rem}
 nav{display:flex;flex-direction:column;gap:2px;flex:1}
@@ -46,7 +48,7 @@ td input{width:100%;min-width:90px}
 .ch.r{border-color:#6a2d25;color:#ff9d8d}
 .gc{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem}.gc::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);border:1px solid rgba(255,255,255,.35)}
 .nm{display:inline-block;padding:.1rem .6rem;border-radius:6px;background:var(--bg);color:var(--fg);font-weight:600;border:1px solid rgba(255,255,255,.22)}
-.split{display:grid;grid-template-columns:minmax(250px,350px) 1fr;gap:1rem;align-items:start}
+.split{display:grid;grid-template-columns:minmax(250px,350px) minmax(0,1fr);gap:1rem;align-items:start}
 .ml{max-height:68vh;overflow-y:auto;margin-top:.6rem;display:flex;flex-direction:column;gap:2px}
 .gh{font-size:.72rem;color:var(--mu);margin:.7rem 0 .2rem;letter-spacing:.08em}
 .ag{display:flex;justify-content:space-between;gap:.5rem;text-align:left;border:1px solid transparent;background:none;padding:.4rem .6rem}
@@ -64,10 +66,10 @@ td input{width:100%;min-width:90px}
 .ts{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:#0d1015;padding:.5rem 1.1rem;border-radius:99px;font-weight:600;z-index:50;animation:tin .2s ease-out,tout .3s 1.5s forwards}
 @keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}@keyframes tout{to{opacity:0}}
 #lg{max-width:340px;margin:14vh auto;animation:in .5s ease-out}#lg h2{margin-bottom:.2rem}#lg input{width:100%;margin:.3rem 0}
-@media(max-width:820px){.app{grid-template-columns:1fr}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}
  aside{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.6rem .8rem;border:0;border-bottom:1px solid var(--ln)}
  nav{flex-direction:row;overflow-x:auto;order:3;flex:1 1 100%}nav button{white-space:nowrap}nav button em{display:none}
- .us{flex-direction:row;align-items:center;flex-wrap:wrap;margin-left:auto}.split{grid-template-columns:1fr}#dt{position:static}}
+ .us{flex-direction:row;align-items:center;flex-wrap:wrap;margin-left:auto}.split{grid-template-columns:minmax(0,1fr)}.ml{max-height:36vh}#dt{position:static;scroll-margin-top:var(--header-height,8rem)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"></div>
@@ -77,10 +79,13 @@ const GC=[0,'#000000','#8E7CC3','#1155CC','#3D85C6','#CC0000','#DF6666','#E69138
 const SS=['Recrutement & Formation','Enquête','U.I.C'];
 const AV=['0 - Aucun rappel','1 - Avertissement verbal','2 - Blâme','3 - Mise à Pied'];
 const PS=['OK','À faire','—'];
-const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',reu:'Réunion montées',prim:'Primes',cer:'Préparation cérémonie',logs:'Logs',acc:'Gestion des accès'};
+const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',prim:'Primes',cer:'Préparation cérémonie',logs:'Logs',acc:'Gestion des accès'};
 const HG=[[1,17.5],[2,15],[3,100/15],[4,5]];
 const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const searchKey=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr').trim();
+const nameOrder=new Intl.Collator('fr',{sensitivity:'base'});
+const byGrade=(a,b)=>a.g-b.g||nameOrder.compare(a.nom,b.nom);
 const today=()=>new Date().toISOString().slice(0,10);
 const ry=n=>Number(n||0).toLocaleString('fr-FR')+' Ryo';
 const gc=g=>`<span class=gc style="--c:${GC[g]}">${G[g]}</span>`;
@@ -109,7 +114,7 @@ function seed(){
  return{ag,logs:[],cer:[],cp:{done:{}},re:{open:false,props:[]},dr:[],us:[{pseudo:'admin',code:'admin1234',must:true,rang:0,sup:true,tabs:Object.keys(TABS)}],pd:draft(),
   pr:[{per:'22/11-27/11',b:1390500,t:25,tot:610750,re:779750,ags:[],hg:[['Commandant',136456],['Lieutenant',116963],['Sergent',51983],['Coordinateur',38988]]}]};
 }
-const norm=s=>{delete s.cv;s.cer=s.cer||[];s.cp=s.cp||{done:{}};s.re=s.re||{open:false,props:[]};s.dr=s.dr||[];s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
+const norm=s=>{delete s.cv;s.cer=s.cer||[];s.cp=s.cp||{done:{}};s.dr=s.dr||[];s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
 async function load(){
  try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();mode='netlify';return j&&j.ag?norm(j):seed()}}catch(e){}
  try{const l=localStorage.getItem('konoha');if(l)return norm(JSON.parse(l))}catch(e){}
@@ -124,9 +129,7 @@ const persist=async()=>{toast();await save()};
 const sv=()=>{clearTimeout(tm);tm=setTimeout(save,600)};
 const log=(ag,o,n,t,by)=>S.logs.push({t:new Date().toLocaleString('fr-FR'),ts:Date.now(),ag,o,n,ty:t,by});
 const ALL=()=>Object.keys(TABS);
-const V0=()=>pv!=null?{pseudo:me.pseudo,rang:pv==1?0:pv,rk:pv,sup:false,tabs:pv==1?ALL():ALL().filter(t=>t!='acc'&&t!='cer')}:(me.sup||me.rang==1)?{...me,rang:0,rk:me.rang,tabs:ALL()}:{...me,tabs:me.tabs.filter(t=>t!='cer'&&t!='acc')};
-const V=()=>{const v=V0(),r=v.rk||v.rang;v.tabs=v.tabs.filter(t=>t!='reu');
- if(r<=1||(r<=5&&S.re.open)){const i=v.tabs.indexOf('mon');v.tabs.splice(i<0?v.tabs.length:i+1,0,'reu')}return v};
+const V=()=>pv!=null?{pseudo:me.pseudo,rang:pv==1?0:pv,rk:pv,sup:false,tabs:pv==1?ALL():ALL().filter(t=>t!='acc'&&t!='cer')}:(me.sup||me.rang==1)?{...me,rang:0,rk:me.rang,tabs:ALL()}:{...me,tabs:me.tabs.filter(t=>t!='cer'&&t!='acc')};
 
 function loginView(){$('app').innerHTML=`<div id=lg class=pn><div class=br style="margin-bottom:1rem"><span class=mo>KONOHA</span><b>Commandement</b></div><p class=mu>Police de Konoha · accès réservé</p>
 <input id=lp placeholder="Pseudo" autocomplete=username><input id=lc type=password placeholder="Code d'accès" autocomplete=current-password>
@@ -144,14 +147,16 @@ function pwSave(){const a=$('n1').value,b=$('n2').value,e=$('le');
  if(a==me.code)return e.textContent='Choisis un code différent de l\'actuel.';me.code=a;me.must=false;persist();R()}
 function logout(){me=null;try{localStorage.removeItem('kses')}catch(e){}loginView()}
 
-function R(){const v=V();if(!v.tabs.includes(tab))tab=v.tabs[0];
+function R(){const v=V(),navScroll=$('nav')?.scrollLeft||0,listScroll=$('ml')?.scrollTop||0;if(!v.tabs.includes(tab))tab=v.tabs[0];
  $('app').innerHTML=`<div class=app><aside><div class=br><span class=mo>KONOHA</span><b>Commandement</b></div>
- <nav>${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';edit=null;fx=1;cc=0;dl=null;da=0;rc=null;ad=null;R()"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
+ <nav id=nav aria-label="Navigation principale">${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" ${t==tab?'aria-current="page"':''} onclick="goTab('${t}')"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
  <div class=us><span>${v.rk||v.rang?nm(me.pseudo,v.rk||v.rang):esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rk||v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
  ${me.sup?`<select onchange="pv=this.value===''?null:+this.value;R()" title="Aperçu du rôle"><option value="">Aperçu : Super-Admin</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${pv==i+1?' selected':''}>Aperçu : ${g}</option>`).join('')}</select>`:''}
  <button onclick=logout()>Quitter</button></div></aside>
  <main class="${fx?'fx':''}"><h2>${TABS[tab]}</h2>${VW[tab]()}</main></div>`;
- fx=0;if(tab=='rec')fillRec();if(tab=='prim')pcalc();if(tab=='mon'){fillMon();drawDt()}}
+ $('nav').scrollLeft=navScroll;
+ fx=0;if(tab=='rec')fillRec();if(tab=='prim')pcalc();if(tab=='mon'){fillMon();$('ml').scrollTop=listScroll;drawDt()}}
+function goTab(next){if(tab===next)return;tab=next;edit=null;fx=1;cc=0;dl=null;da=0;rc=null;ad=null;R();window.scrollTo(0,0)}
 
 const VW={
 dash(){const n=g=>S.ag.filter(a=>a.g==g).length;
@@ -160,13 +165,13 @@ dash(){const n=g=>S.ag.filter(a=>a.g==g).length;
  <div class=pn><h3>Répartition par grade</h3><div class=gr style="margin:0">${G.slice(1).map((g,i)=>`<div class=k><b>${n(i+1)}</b><span>${gc(i+1)}</span></div>`).join('')}</div></div>
  <div class=pn><h3>Historique récent</h3>${logTable(S.logs.slice(-6).reverse())}</div>`},
 rec(){return recForm()+`<div class=pn><div class=row style="margin-top:0">
- <input id=q placeholder="Rechercher un nom" value="${esc(F.q)}" oninput="F.q=this.value;fillRec()">
- <select onchange="F.g=this.value;fillRec()"><option value="">Tous les grades</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${F.g==i+1?' selected':''}>${g}</option>`).join('')}</select>
- <select onchange="F.s=this.value;fillRec()"><option value="">Toutes sous-sections</option>${so(SS,F.s)}</select></div>
+ <input id=q type=search aria-label="Rechercher un nom" placeholder="Rechercher un nom" value="${esc(F.q)}" oninput="F.q=this.value;fillRec()">
+ <select aria-label="Filtrer par grade" onchange="F.g=this.value;fillRec()"><option value="">Tous les grades</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${F.g==i+1?' selected':''}>${g}</option>`).join('')}</select>
+ <select aria-label="Filtrer par sous-section" onchange="F.s=this.value;fillRec()"><option value="">Toutes sous-sections</option>${so(SS,F.s)}</select></div><p id=recCount class=mu role=status></p>
  <div class=w><table><thead><tr><th>Nom<th>Grade<th>Sous-section<th>Entrée<th>Avert.<th>Test Psy<th>Form. Aux.<th>Commentaires<th></thead><tbody id=rt></tbody></table></div></div>`},
 mon(){const R0=V().rang;
  return`<p class=mu style="margin-top:-.6rem">${R0?`Vous gérez les grades inférieurs à ${G[R0]}.`:'Vue complète, sans restriction.'}</p>
- ${pendPanel()}<div class=split><div class=pn><input id=mq placeholder="Rechercher un agent" style="width:100%" value="${esc(mq)}" oninput="mq=this.value;fillMon()"><div class=ml id=ml></div></div><div class=pn id=dt></div></div>`},
+ ${pendPanel()}<div class=split><div class=pn><input id=mq type=search aria-label="Rechercher un agent" placeholder="Rechercher un agent" style="width:100%" value="${esc(mq)}" oninput="mq=this.value;fillMon()"><div class=ml id=ml></div></div><div class=pn id=dt tabindex=-1></div></div>`},
 prim(){const d=S.pd;
  return`<div class=pn><div class=fr><label>Période<input value="${esc(d.per)}" placeholder="ex. 22/11-27/11" oninput="pdSet('per',this.value)"></label>
  <label>Taux prime agent (%)<input type=number value="${d.t}" oninput="pdSet('t',+this.value)"></label></div>
@@ -191,20 +196,9 @@ cer(){const d=cerData(),dn=k=>!!S.cp.done[k],f=t=>new Date(t).toLocaleDateString
  ${S.cer.length?`<div class=row>${S.cer.slice().reverse().map(c=>`<span class=ch>${f(c.ts)} · ${esc(c.by)}</span>`).join('')}</div>`:''}</div>`},
 logs(){const del=V().rang==0,L=S.logs.map((l,i)=>({...l,i})).reverse();
  return`<div class=pn>${del&&S.logs.length?`<div class=row style="margin-top:0"><button class=dng onclick="da?clearLogs():(da=1,R())">${da?'Confirmer : tout supprimer':'Vider tous les logs'}</button>${da?'<button onclick="da=0;R()">Annuler</button>':''}</div>`:''}${logTable(L,del)}</div>`},
-reu(){const R0=V().rang,R=S.re,P=R.props;
- if(!R.open)return`<div class=pn><p class=mu style="margin-top:0">Aucune réunion en cours. Quand elle démarre, les Chefs d'Unité et au-dessus voient cet onglet.</p><div class=row><button class=pri onclick=reStart()>Démarrer une réunion</button></div></div>`;
- const ag=S.ag.filter(a=>a.g>R0).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom));
- return`<p class=mu style="margin-top:-.6rem">Réunion en cours, visible par les Chefs d'Unité et au-dessus. Rien n'est appliqué avant la validation finale par un Commandant.</p>
- <div class=pn><h3>Proposer un changement</h3><div class=fr><label>Agent<select id=ra>${ag.map(a=>`<option value="${a.id}">${esc(a.nom)} (${G[a.g]})</option>`).join('')}</select></label>
- <label>Grade visé<select id=rt>${go_(0,R0+1)}</select></label><label>Motif<input id=rm placeholder="Raison"></label><button class=pri onclick=reAdd()>Proposer</button></div></div>
- <div class=pn><h3>Décisions proposées (${P.length})</h3><div class=w><table><thead><tr><th>Agent<th>Changement<th>Type<th>Motif<th>Proposé par<th></thead><tbody>
- ${P.map(p=>`<tr><td>${nm(p.nom,p.from)}<td>${G[p.from]} → ${G[p.to]}<td><span class=ch>${p.to<p.from?'Promotion':'Rétrogradation'}</span><td>${esc(p.mo)||'—'}<td>${esc(p.by)}<td>${p.by==me.pseudo||R0==0?`<button class=ic onclick="reDel('${p.id}')" title="Retirer">×</button>`:''}`).join('')||'<tr><td colspan=6 class=mu>Aucune décision proposée pour le moment.'}</tbody></table></div></div>
- ${R0==0?`<div class=pn><h3>Fin de réunion</h3><p class=mu style="margin-top:0">La validation applique toutes les décisions au recensement et aux logs, puis ferme la réunion.</p><div class=row>
- <button class=pri onclick="rc=='v'?applyReu():(rc='v',R())">${rc=='v'?'Confirmer : appliquer '+P.length+' décision(s)':'Valider la réunion'}</button>
- <button class=dng onclick="rc=='x'?reCancel():(rc='x',R())">${rc=='x'?'Confirmer l\u2019annulation':'Annuler la réunion'}</button>${rc?'<button onclick="rc=null;R()">Retour</button>':''}</div></div>`:''}`},
 acc(){return`<div class=pn><p class=mu style="margin-top:0">Enregistrer un pseudo existant met à jour son code, son rang et ses onglets.</p><div class=fr>
  <label>Pseudo<input id=up></label><label>Code d'accès<input id=uc></label><label>Rang<select id=ur>${go_(3,1)}</select></label></div>
- <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc'&&k!='cer'&&k!='reu').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
+ <div class=row>${Object.entries(TABS).filter(([k])=>k!='acc'&&k!='cer').map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=ut_${k} checked style="width:auto">${v}</label>`).join('')}</div>
  <div class=row><label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=um checked style="width:auto">Forcer le changement de code à la première connexion</label></div>
  <div class=row><button class=pri onclick=addUs()>Enregistrer l'accès</button></div></div>
  <div class=pn><div class=w><table><thead><tr><th>Pseudo<th>Code<th>Rang<th>Onglets<th></thead><tbody>${S.us.map(u=>`<tr><td>${u.sup?esc(u.pseudo):nm(u.pseudo,u.rang)}${u.must?' <span class=ch>code à changer</span>':''}<td class=mo>${esc(u.code)}<td>${u.sup?'Super-Admin':gc(u.rang)}<td>${u.sup||u.rang==1?'<span class=ch>Tous les onglets</span>':u.tabs.map(t=>`<span class=ch>${TABS[t]}</span>`).join('')}<td>${u.sup?'':`<button class=dng onclick="delUs('${esc(u.pseudo)}')">Retirer</button>`}`).join('')}</tbody></table></div></div>`}
@@ -220,9 +214,11 @@ function recForm(){const a=edit||{nom:'',g:8,ss:[],d:today(),av:0,psy:'—',fo:'
  <label>Commentaires<input id=fc value="${esc(a.c)}"></label></div>
  <div class=row>${SS.map((s,i)=>`<label style="flex-direction:row;align-items:center;gap:.4rem"><input type=checkbox id=fs${i} style="width:auto"${a.ss.includes(s)?' checked':''}>${s}</label>`).join('')}
  <button class=pri onclick=saveAg()>Enregistrer</button>${edit?'<button onclick="edit=null;R()">Annuler</button>':''}</div></div>`}
-function fillRec(){const q=F.q.toLowerCase(),can=V().rang==0;
- $('rt').innerHTML=S.ag.filter(a=>(!q||a.nom.toLowerCase().includes(q))&&(!F.g||a.g==F.g)&&(!F.s||a.ss.includes(F.s))).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom))
- .map(a=>`<tr><td>${nm(a.nom,a.g)}<td>${gc(a.g)}<td>${a.ss.map(s=>`<span class=ch>${s}</span>`).join('')}<td class=mo>${a.d||'—'}<td><span class="ch${a.av?' r':''}">${AV[a.av]}</span><td>${a.psy}<td>${a.fo}<td>${esc(a.c)}<td><button onclick="editAg('${a.id}')">Modifier</button>${can?` <button class=dng onclick="ad==='${a.id}'?delAg('${a.id}'):(ad='${a.id}',fillRec())">${ad===a.id?'Retirer ?':'Retirer'}</button>`:''}`).join('')}
+function fillRec(){const q=searchKey(F.q),can=V().rang==0;
+ const matches=S.ag.filter(a=>(!q||searchKey(a.nom).includes(q))&&(!F.g||a.g==F.g)&&(!F.s||a.ss.includes(F.s))).sort(byGrade);
+ $('recCount').textContent=matches.length+' / '+S.ag.length+' agents';
+ $('rt').innerHTML=matches
+ .map(a=>`<tr><td>${nm(a.nom,a.g)}<td>${gc(a.g)}<td>${a.ss.map(s=>`<span class=ch>${s}</span>`).join('')}<td class=mo>${a.d||'—'}<td><span class="ch${a.av?' r':''}">${AV[a.av]}</span><td>${a.psy}<td>${a.fo}<td>${esc(a.c)}<td><button onclick="editAg('${a.id}')">Modifier</button>${can?` <button class=dng onclick="ad==='${a.id}'?delAg('${a.id}'):(ad='${a.id}',fillRec())">${ad===a.id?'Retirer ?':'Retirer'}</button>`:''}`).join('')||'<tr><td colspan=9 class=mu>Aucun agent ne correspond aux filtres.</td></tr>'}
 function editAg(id){edit=S.ag.find(a=>a.id==id);R();scrollTo(0,0)}
 function saveAg(){const n=$('fn').value.trim();if(!n)return;
  const o={nom:n,g:+$('fg').value,ss:SS.filter((s,i)=>$('fs'+i).checked),d:$('fd').value,av:+$('fa').value,psy:$('fp').value,fo:$('ff').value,c:$('fc').value};
@@ -231,12 +227,15 @@ function saveAg(){const n=$('fn').value.trim();if(!n)return;
  edit=null;persist();R()}
 
 /* Montées en grade : liste à gauche, fiche + échelle des grades à droite */
-function fillMon(){const R0=V().rang,q=mq.toLowerCase();let h='',last=0;
- S.ag.filter(a=>a.g>R0&&(!q||a.nom.toLowerCase().includes(q))).sort((a,b)=>a.g-b.g||a.nom.localeCompare(b.nom)).forEach(a=>{
-  const p=S.dr.find(x=>x.aid==a.id);if(a.g!=last){last=a.g;h+=`<div class="gh mo">${G[a.g].toUpperCase()}</div>`}
-  h+=`<button class="ag${sel==a.id?' on':''}" onclick="pick('${a.id}')"><span>${nm(a.nom,a.g)}${p?` <span class=ch>→ ${G[p.to]}</span>`:''}</span><span title="Psy · Formation"><i class="dot${a.psy=='OK'?'':' o'}"></i><i class="dot${a.fo=='OK'?'':' o'}"></i></span></button>`});
+function fillMon(){const R0=V().rang,q=searchKey(mq),pending=new Map(S.dr.map(p=>[p.aid,p]));let h='',last=0;
+ S.ag.filter(a=>a.g>R0&&(!q||searchKey(a.nom).includes(q))).sort(byGrade).forEach(a=>{
+  const p=pending.get(a.id);if(a.g!=last){last=a.g;h+=`<div class="gh mo">${G[a.g].toUpperCase()}</div>`}
+  h+=`<button class="ag${sel==a.id?' on':''}" aria-pressed="${sel==a.id}" onclick="pick('${a.id}',this)"><span>${nm(a.nom,a.g)}${p?` <span class=ch>→ ${G[p.to]}</span>`:''}</span><span title="Psy · Formation"><i class="dot${a.psy=='OK'?'':' o'}"></i><i class="dot${a.fo=='OK'?'':' o'}"></i></span></button>`});
  $('ml').innerHTML=h||'<p class=mu>Aucun agent.</p>'}
-function pick(id){sel=id;tg=null;fillMon();drawDt()}
+function pick(id,button){sel=id;tg=null;
+ const prev=$('ml').querySelector('.ag.on');if(prev){prev.classList.remove('on');prev.setAttribute('aria-pressed','false')}
+ button.classList.add('on');button.setAttribute('aria-pressed','true');drawDt();
+ if(matchMedia('(max-width:820px)').matches){const detail=$('dt');detail.style.setProperty('--header-height',($('nav').closest('aside').offsetHeight+12)+'px');detail.focus({preventScroll:true});detail.scrollIntoView({block:'start'})}}
 function drawDt(){const el=$('dt'),a=S.ag.find(x=>x.id==sel),R0=V().rang;
  if(!a||a.g<=R0){el.innerHTML='<p class=mu style="margin:0">Choisis un agent dans la liste pour le promouvoir ou le rétrograder.</p>';return}
  const pe=S.dr.find(x=>x.aid==a.id),t=tg??(pe?pe.to:a.g);let lad='';
@@ -248,9 +247,6 @@ function drawDt(){const el=$('dt'),a=S.ag.find(x=>x.id==sel),R0=V().rang;
  <div class=fr><label>Date de décision<input type=date id=dd value="${pe?pe.d:today()}"></label><label>Motif / commentaire<input id=dm placeholder="Raison de la décision" value="${esc(pe?pe.mo:'')}"></label></div>
  <div class=row><button class=pri ${t==a.g?'disabled':''} onclick=stage()>${pe?'Mettre à jour la décision':'Mettre en attente'}</button>${pe?`<button class=dng onclick="unstage('${a.id}')">Retirer la décision en attente</button>`:''}</div>`}
 function setTg(g){const m=$('dm').value,d=$('dd').value;tg=g;drawDt();$('dm').value=m;$('dd').value=d}
-function promo(){const a=S.ag.find(x=>x.id==sel),R0=V().rang;if(!a||tg==null||tg==a.g||(R0&&tg<=R0))return;
- const old=a.g;a.g=tg;log(a.nom,G[old],G[tg],tg<old?'Promotion':'Rétrogradation',`${me.pseudo} — ${$('dm').value||'sans motif'} (${$('dd').value})`);tg=null;persist();R()}
-
 /* Primes : 5 agents, nom + montant rapporté */
 function pc(){const d=S.pd,pt=a=>Math.round((+a.r||0)*d.t/100),b=d.ags.reduce((s,a)=>s+(+a.r||0),0),tot=d.ags.reduce((s,a)=>s+pt(a),0),re=b-tot;
  return{b,tot,re,pt,hg:HG.map(([g,p])=>[G[g],Math.round(re*p/100)])}}
@@ -286,8 +282,6 @@ let mq_=Promise.resolve();
 function mut(fn){mq_=mq_.then(()=>mut_(fn)).catch(()=>{});return mq_}
 async function mut_(fn){if(mode=='netlify')try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();if(j&&j.ag){S=norm(j);me=S.us.find(u=>u.pseudo==me.pseudo)||me}}}catch(e){}
  fn();await persist();R()}
-let poll;function startPoll(){clearInterval(poll);if(mode!='netlify')return;poll=setInterval(async()=>{if(tab!='reu'||!me)return;const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
- try{const r=await fetch('/.netlify/functions/data'),j=await r.json();if(j&&j.ag&&JSON.stringify(j.re)!=JSON.stringify(S.re)){S=norm(j);me=S.us.find(u=>u.pseudo==me.pseudo)||me;R()}}catch(e){}},5000)}
 /* Montées en grade : décisions en attente puis validation finale */
 function pendPanel(){const R0=V().rang,D=S.dr;if(!D.length)return'';const mine=D.filter(x=>R0==0||x.by==me.pseudo);
  return`<div class=pn><h3>Changements en attente (${D.length})</h3><p class=mu style="margin-top:0">Rien n'est modifié tant que tu n'as pas validé. La validation met à jour le recensement et les logs d'un coup.</p>
@@ -305,20 +299,12 @@ function applyDr(){const R0=V().rang;mut(()=>{const mine=S.dr.filter(x=>R0==0||x
 function delAg(id){if(V().rang!=0)return;mut(()=>{const a=S.ag.find(x=>x.id==id);if(a){S.ag=S.ag.filter(x=>x.id!=id);log(a.nom,G[a.g],'—','Retrait agent',me.pseudo)}ad=null})}
 function delLog(i){mut(()=>{S.logs.splice(i,1);dl=null})}
 function clearLogs(){mut(()=>{S.logs=[];da=0})}
-function reStart(){mut(()=>{S.re={open:true,props:[]}})}
-function reCancel(){mut(()=>{S.re={open:false,props:[]};rc=null})}
-function reDel(id){mut(()=>{S.re.props=S.re.props.filter(p=>p.id!=id)})}
-function reAdd(){const aid=$('ra').value,to=+$('rt').value,a=S.ag.find(x=>x.id==aid),R0=V().rang;
- if(!a||a.g<=R0||to<=R0||to==a.g)return toast('Choisis un changement valide');const by=me.pseudo,mo=$('rm').value;
- mut(()=>{S.re.props=S.re.props.filter(p=>p.aid!=aid);S.re.props.push({id:uid(),aid,nom:a.nom,from:a.g,to,mo,by})})}
-function applyReu(){mut(()=>{S.re.props.forEach(p=>{const a=S.ag.find(x=>x.id==p.aid);if(!a||a.g==p.to)return;const old=a.g;a.g=p.to;
-  log(a.nom,G[old],G[p.to],p.to<old?'Promotion':'Rétrogradation',`${p.by} — ${p.mo||'sans motif'} (réunion, validé par ${me.pseudo})`)});S.re={open:false,props:[]};rc=null})}
 function addUs(){const p=$('up').value.trim(),c=$('uc').value;if(!p||!c)return;
- const tabs=Object.keys(TABS).filter(k=>k!='acc'&&k!='cer'&&k!='reu'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
+ const tabs=Object.keys(TABS).filter(k=>k!='acc'&&k!='cer'&&$('ut_'+k).checked),u=S.us.find(x=>x.pseudo.toLowerCase()==p.toLowerCase());
  if(u&&u.sup&&!me.sup)return;if(u){u.code=c;u.must=$('um').checked;u.rang=+$('ur').value;u.tabs=tabs}else S.us.push({pseudo:p,code:c,rang:+$('ur').value,sup:false,must:$('um').checked,tabs});
  persist();R()}
 function delUs(p){S.us=S.us.filter(u=>u.pseudo!=p);persist();R()}
 
-load().then(s=>{S=s;startPoll();let p=null;try{p=localStorage.getItem('kses')}catch(e){}
+load().then(s=>{S=s;let p=null;try{p=localStorage.getItem('kses')}catch(e){}
  const u=p&&S.us.find(x=>x.pseudo==p);if(u){me=u;u.must?pwView():R()}else loginView()});
 </script></body></html>
