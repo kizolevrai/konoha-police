@@ -24,7 +24,7 @@ nav button:hover{background:var(--s1);color:var(--tx)}
 nav button.on{background:var(--s2);color:var(--tx);box-shadow:inset 2px 0 var(--ac)}
 .us{display:flex;flex-direction:column;gap:.4rem}
 button,select,input,textarea{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--ln);border-radius:8px;padding:.45rem .65rem;transition:border-color .15s,background .15s,transform .1s,opacity .15s}
-button{cursor:pointer}button:hover{border-color:#3a4658}button:active{transform:scale(.97)}
+[hidden]{display:none!important}button{cursor:pointer}button:hover{border-color:#3a4658}button:active{transform:scale(.97)}
 button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
 .pri{background:var(--ac);border-color:var(--ac);color:#1a0d09;font-weight:600}.pri:hover{background:#ff7f65;border-color:#ff7f65}
@@ -73,6 +73,7 @@ td input{width:100%;min-width:90px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"></div>
+<script src="./sync.js"></script>
 <script>
 const G=[null,'Commandant','Lieutenant','Sergent','Coordinateur',"Chef d'Unité",'Patrouilleur','Sentinelle','Auxiliaire'];
 const GC=[0,'#000000','#8E7CC3','#1155CC','#3D85C6','#CC0000','#DF6666','#E69138','#999999'];
@@ -115,19 +116,103 @@ function seed(){
   pr:[{per:'22/11-27/11',b:1390500,t:25,tot:610750,re:779750,ags:[],hg:[['Commandant',136456],['Lieutenant',116963],['Sergent',51983],['Coordinateur',38988]]}]};
 }
 const norm=s=>{delete s.cv;s.cer=s.cer||[];s.cp=s.cp||{done:{}};s.dr=s.dr||[];s.pd=s.pd||draft();s.pr=s.pr||[];s.us.forEach(u=>u.tabs=u.tabs.filter(t=>TABS[t]));return s};
-async function load(){
- try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();mode='netlify';return j&&j.ag?norm(j):seed()}}catch(e){}
- try{const l=localStorage.getItem('konoha');if(l)return norm(JSON.parse(l))}catch(e){}
- return seed();
+const endpoint='/.netlify/functions/data', cacheKey='konoha.synced.v2', pendingKey='konoha.pending.v2';
+const clone=o=>structuredClone(o), {merge,equal,Conflict}=KonohaSync;
+let baseline,dirty=false,busy=false,conflict=false,syncState='',pendingView=false,gradeEditing=false,validationBatch=[];
+function readStored(storage,key){try{return JSON.parse(window[storage].getItem(key))}catch{return null}}
+function writeStored(storage,key,value){try{if(value==null)window[storage].removeItem(key);else window[storage].setItem(key,JSON.stringify(value));return true}catch{return false}}
+function syncText(text){syncState=text;const el=$('syncState');if(el)el.textContent=text;const retry=$('syncRetry');if(retry)retry.hidden=!dirty||busy;const resolve=$('syncResolve');if(resolve)resolve.hidden=!conflict||busy}
+function keepPending(){return writeStored('sessionStorage',pendingKey,dirty?{base:baseline,local:S}:null)}
+function cacheShared(state){writeStored('localStorage',cacheKey,state)}
+async function remoteState(){
+ const r=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+ if(!r.ok){const e=new Error('read');e.status=r.status;throw e}
+ const version=r.headers.get('X-Konoha-Revision');
+ if(!version)throw new Error('version');
+ const state=await r.json();if(state!==null&&(!Array.isArray(state.ag)||!Array.isArray(state.us)))throw new Error('invalid state');
+ return {version,state:state===null?null:norm(state)};
 }
-async function save(){
- try{localStorage.setItem('konoha',JSON.stringify(S))}catch(e){}
- if(mode=='netlify')try{await fetch('/.netlify/functions/data',{method:'POST',body:JSON.stringify(S)})}catch(e){}
+async function load(){
+ const pending=readStored('sessionStorage',pendingKey);
+ const cached=readStored('localStorage',cacheKey)||readStored('localStorage','konoha');
+ mode=(location.protocol==='file:'?'local':'netlify');
+ if(pending?.base?.ag&&pending?.local?.ag){baseline=norm(pending.base);dirty=true;syncState='À synchroniser';return norm(pending.local)}
+ if(mode==='netlify')try{const {state}=await remoteState();
+  const chosen=state??seed();baseline=clone(chosen);if(state)cacheShared(chosen);syncState='Synchronisé';return chosen
+ }catch(e){if((e.status===404||e.status===405)&&['localhost','127.0.0.1','[::1]'].includes(location.hostname))mode='local';}
+ const chosen=cached?.ag?norm(cached):seed();baseline=clone(chosen);
+ syncState=mode==='local'?'Stockage local':'Hors connexion';return chosen;
 }
 function toast(m='Enregistré'){const e=document.createElement('div');e.className='ts';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}
-const persist=async()=>{toast();await save()};
-const sv=()=>{clearTimeout(tm);tm=setTimeout(save,600)};
-const log=(ag,o,n,t,by)=>S.logs.push({t:new Date().toLocaleString('fr-FR'),ts:Date.now(),ag,o,n,ty:t,by});
+function save(wait=false){
+ if(mode==='local'){const ok=writeStored('localStorage','konoha',S);syncText(ok?'Stockage local':'Le stockage local est indisponible');return}
+ dirty=true;conflict=false;const safe=keepPending();
+ syncText(safe?'À synchroniser':'À synchroniser · ne ferme pas cet onglet');
+ clearTimeout(tm);if(wait)tm=setTimeout(flush,450);else void flush();
+}
+const persist=()=>save(),sv=()=>save(true);
+function relinkUser(){
+ if(!me)return;
+ const user=S.us.find(u=>u.pseudo===me.pseudo);
+ if(!user){if(!dirty)logout();return}
+ me=user;
+}
+function updateView(){relinkUser();if(me&&tab==='mon'){pendingView=true;refreshPromotionView()}}
+const promotionEditorBusy=()=>gradeEditing||rc||document.activeElement?.matches('input,select,textarea');
+function refreshPromotionView(){
+ if(!pendingView||tab!=='mon'||promotionEditorBusy())return;
+ pendingView=false;R();
+}
+async function flush(){
+ if(busy||mode!=='netlify'||!dirty)return;
+ busy=true;syncText('Synchronisation…');let cv;
+ try{
+  const snapshot=clone(S), before=clone(baseline);
+  for(let i=0;i<5;i++){
+   const {version,state}=await remoteState(),current=state??before;
+   const next=merge(before,snapshot,current);
+   if(state===null||!equal(next,current)){
+    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Konoha-Revision':version},body:JSON.stringify(next),signal:AbortSignal.timeout(8000)});
+    if(r.status===409)continue;
+    if(!r.ok||!r.headers.get('X-Konoha-Revision')||(await r.json()).ok!==true)throw new Error('write');
+   }
+   cv=next;break;
+  }
+  if(!cv)throw new Error('busy');
+  cacheShared(cv);
+  const localAfter=clone(S);
+  try{S=merge(snapshot,localAfter,cv)}catch(e){baseline=snapshot;throw e}
+  baseline=clone(cv);dirty=!equal(S,baseline);conflict=false;keepPending();
+  syncText(dirty?'À synchroniser':'Synchronisé');if(!equal(S,localAfter))updateView();else relinkUser();
+ }catch(e){
+  conflict=e instanceof Conflict;
+  const safe=keepPending();
+  syncText(conflict?'Conflit : modification non envoyée':safe?'Non synchronisé · gardé dans cet onglet':'Non synchronisé · ne ferme pas cet onglet');
+  cv=null;
+ }finally{busy=false;syncText(syncState)}
+ if(cv&&dirty)void flush();
+}
+async function syncRefresh(){
+ if(mode!=='netlify'||!S||busy)return;
+ if(dirty){if(!conflict)void flush();return}
+ if(!me||tab!=='mon'||promotionEditorBusy())return;
+ busy=true;
+ try{
+  const {state}=await remoteState();
+  if(!dirty&&tab==='mon'&&!promotionEditorBusy()&&state&&!equal(state,baseline)){baseline=clone(state);S=state;cacheShared(state);updateView()}
+  if(!dirty)syncText('Synchronisé');
+ }catch{if(!dirty)syncText('Hors connexion')}finally{busy=false;syncText(syncState);if(dirty&&!conflict)void flush()}
+}
+async function useServerVersion(){
+ if(!conflict||busy||!confirm('Charger la version du serveur et abandonner les changements non envoyés de cet onglet ?'))return;
+ busy=true;syncText('Chargement…');const discard=clone(S);
+ try{
+  const {state}=await remoteState();if(!state||!equal(S,discard))throw new Error('changed');
+  baseline=clone(state);S=state;dirty=false;conflict=false;gradeEditing=false;tg=null;rc=null;keepPending();cacheShared(state);
+  syncText('Synchronisé');updateView();if(me)R();
+ }catch{syncText('Impossible de charger la version du serveur')}finally{busy=false;syncText(syncState)}
+}
+const log=(ag,o,n,t,by)=>S.logs.push({id:uid(),t:new Date().toLocaleString('fr-FR'),ts:Date.now(),ag,o,n,ty:t,by});
 const ALL=()=>Object.keys(TABS);
 const V=()=>pv!=null?{pseudo:me.pseudo,rang:pv==1?0:pv,rk:pv,sup:false,tabs:pv==1?ALL():ALL().filter(t=>t!='acc'&&t!='cer')}:(me.sup||me.rang==1)?{...me,rang:0,rk:me.rang,tabs:ALL()}:{...me,tabs:me.tabs.filter(t=>t!='cer'&&t!='acc')};
 
@@ -150,13 +235,13 @@ function logout(){me=null;try{localStorage.removeItem('kses')}catch(e){}loginVie
 function R(){const v=V(),navScroll=$('nav')?.scrollLeft||0,listScroll=$('ml')?.scrollTop||0;if(!v.tabs.includes(tab))tab=v.tabs[0];
  $('app').innerHTML=`<div class=app><aside><div class=br><span class=mo>KONOHA</span><b>Commandement</b></div>
  <nav id=nav aria-label="Navigation principale">${v.tabs.map((t,i)=>`<button class="${t==tab?'on':''}" ${t==tab?'aria-current="page"':''} onclick="goTab('${t}')"><em class=mo>${String(i+1).padStart(2,'0')}</em>${TABS[t]}</button>`).join('')}</nav>
- <div class=us><span>${v.rk||v.rang?nm(me.pseudo,v.rk||v.rang):esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rk||v.rang]}${pv!=null?' · aperçu':''} · ${mode=='netlify'?'sync Netlify':'local'}</small>
+ <div class=us><span>${v.rk||v.rang?nm(me.pseudo,v.rk||v.rang):esc(me.pseudo)}</span><small class=mu>${v.sup?'Super-Admin':G[v.rk||v.rang]}${pv!=null?' · aperçu':''}</small><small class=mu id=syncState role=status>${esc(syncState)}</small><button id=syncRetry hidden onclick=flush()>Réessayer</button><button id=syncResolve hidden onclick=useServerVersion()>Charger la version du serveur</button>
  ${me.sup?`<select onchange="pv=this.value===''?null:+this.value;R()" title="Aperçu du rôle"><option value="">Aperçu : Super-Admin</option>${G.slice(1).map((g,i)=>`<option value="${i+1}"${pv==i+1?' selected':''}>Aperçu : ${g}</option>`).join('')}</select>`:''}
  <button onclick=logout()>Quitter</button></div></aside>
  <main class="${fx?'fx':''}"><h2>${TABS[tab]}</h2>${VW[tab]()}</main></div>`;
- $('nav').scrollLeft=navScroll;
+ $('nav').scrollLeft=navScroll;syncText(syncState);
  fx=0;if(tab=='rec')fillRec();if(tab=='prim')pcalc();if(tab=='mon'){fillMon();$('ml').scrollTop=listScroll;drawDt()}}
-function goTab(next){if(tab===next)return;tab=next;edit=null;fx=1;cc=0;dl=null;da=0;rc=null;ad=null;R();window.scrollTo(0,0)}
+function goTab(next){if(tab===next)return;tab=next;edit=null;fx=1;cc=0;dl=null;da=0;rc=null;ad=null;tg=null;gradeEditing=false;R();window.scrollTo(0,0);if(tab==='mon')void syncRefresh()}
 
 const VW={
 dash(){const n=g=>S.ag.filter(a=>a.g==g).length;
@@ -232,7 +317,7 @@ function fillMon(){const R0=V().rang,q=searchKey(mq),pending=new Map(S.dr.map(p=
   const p=pending.get(a.id);if(a.g!=last){last=a.g;h+=`<div class="gh mo">${G[a.g].toUpperCase()}</div>`}
   h+=`<button class="ag${sel==a.id?' on':''}" aria-pressed="${sel==a.id}" onclick="pick('${a.id}',this)"><span>${nm(a.nom,a.g)}${p?` <span class=ch>→ ${G[p.to]}</span>`:''}</span><span title="Psy · Formation"><i class="dot${a.psy=='OK'?'':' o'}"></i><i class="dot${a.fo=='OK'?'':' o'}"></i></span></button>`});
  $('ml').innerHTML=h||'<p class=mu>Aucun agent.</p>'}
-function pick(id,button){sel=id;tg=null;
+function pick(id,button){sel=id;tg=null;gradeEditing=false;
  const prev=$('ml').querySelector('.ag.on');if(prev){prev.classList.remove('on');prev.setAttribute('aria-pressed','false')}
  button.classList.add('on');button.setAttribute('aria-pressed','true');drawDt();
  if(matchMedia('(max-width:820px)').matches){const detail=$('dt');detail.style.setProperty('--header-height',($('nav').closest('aside').offsetHeight+12)+'px');detail.focus({preventScroll:true});detail.scrollIntoView({block:'start'})}}
@@ -244,9 +329,9 @@ function drawDt(){const el=$('dt'),a=S.ag.find(x=>x.id==sel),R0=V().rang;
  <div class=row style="margin-top:.5rem"><span class=ch>Test Psy · ${a.psy}</span><span class=ch>Formation Aux. · ${a.fo}</span><span class="ch${a.av?' r':''}">${AV[a.av]}</span><span class=ch>Entrée · ${a.d||'—'}</span></div>
  <div class=lb>Grade visé</div><div class=lad>${lad}</div>
  <div class="dir ${t<a.g?'up':t>a.g?'dn':''}">${G[a.g]} → ${G[t]}${t<a.g?' · Promotion':t>a.g?' · Rétrogradation':''}</div>
- <div class=fr><label>Date de décision<input type=date id=dd value="${pe?pe.d:today()}"></label><label>Motif / commentaire<input id=dm placeholder="Raison de la décision" value="${esc(pe?pe.mo:'')}"></label></div>
+ <div class=fr><label>Date de décision<input type=date id=dd oninput="gradeEditing=true" value="${pe?pe.d:today()}"></label><label>Motif / commentaire<input id=dm oninput="gradeEditing=true" placeholder="Raison de la décision" value="${esc(pe?pe.mo:'')}"></label></div>
  <div class=row><button class=pri ${t==a.g?'disabled':''} onclick=stage()>${pe?'Mettre à jour la décision':'Mettre en attente'}</button>${pe?`<button class=dng onclick="unstage('${a.id}')">Retirer la décision en attente</button>`:''}</div>`}
-function setTg(g){const m=$('dm').value,d=$('dd').value;tg=g;drawDt();$('dm').value=m;$('dd').value=d}
+function setTg(g){gradeEditing=true;const m=$('dm').value,d=$('dd').value;tg=g;drawDt();$('dm').value=m;$('dd').value=d}
 /* Primes : 5 agents, nom + montant rapporté */
 function pc(){const d=S.pd,pt=a=>Math.round((+a.r||0)*d.t/100),b=d.ags.reduce((s,a)=>s+(+a.r||0),0),tot=d.ags.reduce((s,a)=>s+pt(a),0),re=b-tot;
  return{b,tot,re,pt,hg:HG.map(([g,p])=>[G[g],Math.round(re*p/100)])}}
@@ -277,25 +362,29 @@ function cerText(d){const f=t=>new Date(t).toLocaleDateString('fr-FR'),o=[`CÉR�
 function cpTick(k,v){S.cp.done[k]=v;save();R()}
 function cpCopy(){const t=$('ct');t.select();try{navigator.clipboard.writeText(t.value);toast('Copié')}catch(e){try{document.execCommand('copy');toast('Copié')}catch(x){}}}
 function doClose(){const d=cerData();S.cer.push({ts:Date.now(),by:me.pseudo,n:d.L.length,p:d.P.length});S.cp.done={};cc=0;persist();R()}
-/* Synchro et actions partagées */
-let mq_=Promise.resolve();
-function mut(fn){mq_=mq_.then(()=>mut_(fn)).catch(()=>{});return mq_}
-async function mut_(fn){if(mode=='netlify')try{const r=await fetch('/.netlify/functions/data');if(r.ok){const j=await r.json();if(j&&j.ag){S=norm(j);me=S.us.find(u=>u.pseudo==me.pseudo)||me}}}catch(e){}
- fn();await persist();R()}
+/* Appliquer immédiatement et sauvegarder le changement même si l’onglet change. */
+function mut(fn){fn();persist();R()}
 /* Montées en grade : décisions en attente puis validation finale */
 function pendPanel(){const R0=V().rang,D=S.dr;if(!D.length)return'';const mine=D.filter(x=>R0==0||x.by==me.pseudo);
  return`<div class=pn><h3>Changements en attente (${D.length})</h3><p class=mu style="margin-top:0">Rien n'est modifié tant que tu n'as pas validé. La validation met à jour le recensement et les logs d'un coup.</p>
  <div class=w><table><thead><tr><th>Agent<th>Changement<th>Type<th>Motif<th>Date<th>Par<th></thead><tbody>
  ${D.map(p=>`<tr><td>${nm(p.nom,p.from)}<td>${G[p.from]} → ${G[p.to]}<td><span class=ch>${p.to<p.from?'Promotion':'Rétrogradation'}</span><td>${esc(p.mo)||'—'}<td class=mo>${p.d}<td>${esc(p.by)}<td>${p.by==me.pseudo||R0==0?`<button class=ic onclick="unstage('${p.aid}')" title="Retirer">×</button>`:''}`).join('')}</tbody></table></div>
- <div class=row><button class=pri ${mine.length?'':'disabled'} onclick="rc=='f'?applyDr():(rc='f',R())">${rc=='f'?'Confirmer : appliquer '+mine.length+' changement(s)':'Valider tout ('+mine.length+')'}</button>${rc=='f'?'<button onclick="rc=null;R()">Retour</button>':''}</div></div>`}
+ <div class=row><button class=pri ${mine.length?'':'disabled'} onclick="rc=='f'?applyDr():confirmDr()">${rc=='f'?'Confirmer : appliquer '+validationBatch.length+' changement(s)':'Valider tout ('+mine.length+')'}</button>${rc=='f'?'<button onclick="rc=null;R()">Retour</button>':''}</div></div>`}
 function stage(){const a=S.ag.find(x=>x.id==sel),R0=V().rang,pe=S.dr.find(x=>x.aid==sel),to=tg??(pe?pe.to:null);
- if(!a||to==null||to==a.g||(R0&&to<=R0))return;const d=$('dd').value,mo=$('dm').value,by=me.pseudo;
- mut(()=>{S.dr=S.dr.filter(x=>x.aid!=a.id);S.dr.push({id:uid(),aid:a.id,nom:a.nom,from:a.g,to,d,mo,by});tg=null})}
-function unstage(id){mut(()=>{S.dr=S.dr.filter(x=>x.aid!=id)})}
-function applyDr(){const R0=V().rang;mut(()=>{const mine=S.dr.filter(x=>R0==0||x.by==me.pseudo);
- mine.forEach(p=>{const a=S.ag.find(x=>x.id==p.aid);if(!a||a.g==p.to)return;const old=a.g;a.g=p.to;
+ if(!a||to==null||to==a.g||(R0&&(a.g<=R0||to<=R0)))return;
+ if(pe&&R0&&pe.by!==me.pseudo)return toast('Cette décision appartient à un autre responsable');
+ const d=$('dd').value,mo=$('dm').value,by=me.pseudo;
+ mut(()=>{S.dr=S.dr.filter(x=>x.aid!=a.id);S.dr.push({id:pe?.id??uid(),aid:a.id,nom:a.nom,from:a.g,to,d,mo,by});tg=null;gradeEditing=false})}
+function unstage(id){const p=S.dr.find(x=>x.aid==id);if(!p||(V().rang&&p.by!==me.pseudo))return;
+ mut(()=>{S.dr=S.dr.filter(x=>x.aid!=id);tg=null;gradeEditing=false})}
+function confirmDr(){const R0=V().rang;validationBatch=clone(S.dr.filter(x=>R0==0||x.by==me.pseudo));rc='f';R()}
+function applyDr(){const R0=V().rang,mine=S.dr.filter(x=>(R0==0||x.by==me.pseudo)&&validationBatch.some(p=>equal(p,x)));
+ const applicable=mine.filter(p=>{const a=S.ag.find(x=>x.id==p.aid);return a&&a.g==p.from&&p.to!=a.g&&(!R0||(a.g>R0&&p.to>R0))});
+ if(!applicable.length){rc=null;R();return toast('Aucun changement applicable : vérifie les grades actuels')}
+ mut(()=>{applicable.forEach(p=>{const a=S.ag.find(x=>x.id==p.aid),old=a.g;a.g=p.to;
   log(a.nom,G[old],G[p.to],p.to<old?'Promotion':'Rétrogradation',`${p.by} — ${p.mo||'sans motif'} (${p.d})${p.by!=me.pseudo?', validé par '+me.pseudo:''}`)});
- S.dr=S.dr.filter(x=>!mine.includes(x));rc=null})}
+ S.dr=S.dr.filter(x=>!applicable.includes(x));rc=null;gradeEditing=false;tg=null})
+ if(applicable.length!==validationBatch.length)toast('Certaines décisions sont restées en attente : vérifie les grades actuels')}
 function delAg(id){if(V().rang!=0)return;mut(()=>{const a=S.ag.find(x=>x.id==id);if(a){S.ag=S.ag.filter(x=>x.id!=id);log(a.nom,G[a.g],'—','Retrait agent',me.pseudo)}ad=null})}
 function delLog(i){mut(()=>{S.logs.splice(i,1);dl=null})}
 function clearLogs(){mut(()=>{S.logs=[];da=0})}
@@ -306,5 +395,9 @@ function addUs(){const p=$('up').value.trim(),c=$('uc').value;if(!p||!c)return;
 function delUs(p){S.us=S.us.filter(u=>u.pseudo!=p);persist();R()}
 
 load().then(s=>{S=s;let p=null;try{p=localStorage.getItem('kses')}catch(e){}
- const u=p&&S.us.find(x=>x.pseudo==p);if(u){me=u;u.must?pwView():R()}else loginView()});
+ const u=p&&S.us.find(x=>x.pseudo==p);if(u){me=u;u.must?pwView():R()}else loginView();if(dirty)void flush()});
+window.addEventListener('online',syncRefresh);window.addEventListener('focus',syncRefresh);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void syncRefresh()});
+document.addEventListener('focusout',()=>setTimeout(refreshPromotionView,0));
+setInterval(()=>{if(!document.hidden)void syncRefresh()},15000);
 </script></body></html>
