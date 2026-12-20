@@ -82,6 +82,22 @@ const AV=['0 - Aucun rappel','1 - Avertissement verbal','2 - Blâme','3 - Mise �
 const PS=['OK','À faire','—'];
 const TABS={dash:'Tableau de bord',rec:'Recensement',mon:'Montées en grade',prim:'Primes',cer:'Préparation cérémonie',logs:'Logs',acc:'Gestion des accès'};
 const HG=[[1,17.5],[2,15],[3,100/15],[4,5]];
+const rateLabel=p=>p.toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+const validRate=p=>Number.isFinite(p)&&p>=0&&p<=100;
+function managementRates(state){
+ const rates=HG.map(([g,def])=>[g,validRate(state.hgRates?.[g])?state.hgRates[g]:def]);
+ return rates.reduce((sum,[,p])=>sum+p,0)<=100+1e-9?rates:HG;
+}
+function managementShares(re,rates){
+ const pool=Math.max(0,re), amounts=rates.map(([,p])=>Math.round(pool*p/100));
+ // Rounding several grades separately must not spend more than the remaining budget.
+ let excess=amounts.reduce((sum,p)=>sum+p,0)-Math.floor(pool);
+ if(excess>0){
+  const indices=rates.map(([,p],i)=>[i,amounts[i]-pool*p/100]).sort((a,b)=>b[1]-a[1]);
+  for(const [i,over] of indices)if(excess>0&&over>0&&amounts[i]>0){amounts[i]--;excess--}
+ }
+ return rates.map(([g],i)=>[G[g],amounts[i]]);
+}
 const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const searchKey=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr').trim();
@@ -157,7 +173,7 @@ function relinkUser(){
  if(!user){if(!dirty)logout();return}
  me=user;
 }
-function updateView(){relinkUser();if(me&&tab==='mon'){pendingView=true;refreshPromotionView()}}
+function updateView(){relinkUser();if(me&&tab==='mon'){pendingView=true;refreshPromotionView()}else if(me&&tab==='prim'){const form=$('hgForm');if(form&&!form.dataset.dirty)managementRates(S).forEach(([g,p])=>{$('hg'+g).value=p.toString().replace('.',',')});if($('ps'))pcalc()}}
 const promotionEditorBusy=()=>gradeEditing||rc||document.activeElement?.matches('input,select,textarea');
 function refreshPromotionView(){
  if(!pendingView||tab!=='mon'||promotionEditorBusy())return;
@@ -263,6 +279,10 @@ prim(){const d=S.pd;
  <div class=w style="margin-top:.8rem"><table><thead><tr><th>Agent<th>Rapporté (Ryo)<th>Prime agent<th></thead><tbody>
  ${d.ags.map((a,i)=>`<tr><td><input value="${esc(a.n)}" placeholder="Nom de l'agent" oninput="pdAg(${i},'n',this.value)"><td><input type=number value="${a.r||''}" placeholder="0" oninput="pdAg(${i},'r',this.value)"><td id=pp${i} class=mo><td><button class=ic onclick="pdDel(${i})" title="Retirer">×</button>`).join('')}</tbody></table></div>
  <div class=row><button onclick=pdAdd()>+ Ajouter un agent</button></div></div>
+ <form class=pn id=hgForm onsubmit="return saveManagementRates()" oninput="this.dataset.dirty='1';$('hgMessage').textContent=''">
+ <h3>Taux des primes de gestion</h3><p class=mu>Chaque taux s’applique au reste après les primes agents. Les montants affichés sont les enveloppes par grade, à répartir entre vous.</p>
+ <div class=fr>${managementRates(S).map(([g,p])=>`<label>${G[g]} (%)<input id=hg${g} inputmode=decimal required value="${p.toString().replace('.',',')}"></label>`).join('')}</div>
+ <div class=row><button class=pri type=submit>Enregistrer les taux</button><span class=mu id=hgMessage role=status></span></div></form>
  <div class=gr id=ps></div><div class=row style="margin:0 0 1rem"><button class=pri onclick=archPr()>Archiver cette période</button><span class=mu>Remet les montants à zéro, les noms restent.</span></div>
  <div class=pn><h3>Archives</h3><div class=w><table><thead><tr><th>Période<th>Budget<th>Taux<th>Total agents<th>Reste gestion<th>Détail agents<th>Répartition HG</thead><tbody>
  ${S.pr.slice().reverse().map(p=>`<tr><td>${esc(p.per)}<td>${ry(p.b)}<td>${p.t}%<td>${ry(p.tot)}<td>${ry(p.re)}<td>${(p.ags||[]).map(a=>`<span class=ch>${esc(a.n||'—')} · ${ry(a.r)}</span>`).join('')||'—'}<td>${p.hg.map(h=>`<span class=ch>${h[0]} · ${ry(h[1])}</span>`).join('')}`).join('')}</tbody></table></div></div>`},
@@ -334,14 +354,27 @@ function drawDt(){const el=$('dt'),a=S.ag.find(x=>x.id==sel),R0=V().rang;
 function setTg(g){gradeEditing=true;const m=$('dm').value,d=$('dd').value;tg=g;drawDt();$('dm').value=m;$('dd').value=d}
 /* Primes : 5 agents, nom + montant rapporté */
 function pc(){const d=S.pd,pt=a=>Math.round((+a.r||0)*d.t/100),b=d.ags.reduce((s,a)=>s+(+a.r||0),0),tot=d.ags.reduce((s,a)=>s+pt(a),0),re=b-tot;
- return{b,tot,re,pt,hg:HG.map(([g,p])=>[G[g],Math.round(re*p/100)])}}
-function pcalc(){const c=pc();S.pd.ags.forEach((a,i)=>$('pp'+i).textContent=ry(c.pt(a)));
- $('ps').innerHTML=`<div class="k ac"><b>${ry(c.b)}</b><span>Budget total rapporté</span></div><div class=k><b>${ry(c.tot)}</b><span>Total primes agents</span></div><div class=k><b>${ry(c.re)}</b><span>Reste primes gestion</span></div>`+c.hg.map(h=>`<div class=k><b>${ry(h[1])}</b><span>${h[0]}</span></div>`).join('')}
+ const rates=managementRates(S);
+ return{b,tot,re,pt,rates,hg:managementShares(re,rates)}}
+function saveManagementRates(){
+ const rates=HG.map(([g])=>{const raw=$('hg'+g).value.trim().replace(',','.');
+  return [g,/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)?Number(raw):NaN]});
+ const message=$('hgMessage');
+ if(!rates.every(([,p])=>validRate(p))){message.textContent='Saisis un taux entre 0 et 100 % pour chaque grade.';return false}
+ if(rates.reduce((sum,[,p])=>sum+p,0)>100+1e-9){message.textContent='Le total des taux ne peut pas dépasser 100 %.';return false}
+ const current=managementRates(S),changed=rates.some(([,p],i)=>p!==current[i][1]);
+ if(changed){S.hgRates=Object.fromEntries(rates);pcalc();save()}
+ delete $('hgForm').dataset.dirty;
+ message.textContent=changed?'Taux appliqués au calcul. Vérifie le statut de sauvegarde.':'Taux inchangés.';
+ return false;
+}
+function pcalc(){const c=pc();S.pd.ags.forEach((a,i)=>{const cell=$('pp'+i);if(cell)cell.textContent=ry(c.pt(a))});
+ $('ps').innerHTML=`<div class="k ac"><b>${ry(c.b)}</b><span>Budget total rapporté</span></div><div class=k><b>${ry(c.tot)}</b><span>Total primes agents</span></div><div class=k><b>${ry(c.re)}</b><span>Reste primes gestion</span></div>`+c.hg.map((h,i)=>`<div class=k><b>${ry(h[1])}</b><span>${h[0]} · ${rateLabel(c.rates[i][1])}</span></div>`).join('')}
 function pdSet(k,v){S.pd[k]=v;pcalc();sv()}
 function pdAg(i,k,v){S.pd.ags[i][k]=k=='r'?+v:v;pcalc();sv()}
 function pdAdd(){S.pd.ags.push({n:'',r:0});save();R()}
 function pdDel(i){S.pd.ags.splice(i,1);save();R()}
-function archPr(){const d=S.pd,c=pc();S.pr.push({ts:Date.now(),per:d.per||'—',b:c.b,t:d.t,tot:c.tot,re:c.re,ags:d.ags.filter(a=>a.n||a.r).map(a=>({n:a.n,r:+a.r||0,p:c.pt(a)})),hg:c.hg});
+function archPr(){if($('hgForm')?.dataset.dirty){$('hgMessage').textContent='Enregistre les taux avant d’archiver la période.';return}const d=S.pd,c=pc();S.pr.push({ts:Date.now(),per:d.per||'—',b:c.b,t:d.t,tot:c.tot,re:c.re,ags:d.ags.filter(a=>a.n||a.r).map(a=>({n:a.n,r:+a.r||0,p:c.pt(a)})),hg:c.hg,hgRates:Object.fromEntries(c.rates)});
  d.per='';d.ags.forEach(a=>a.r=0);persist();R()}
 
 /* Préparation cérémonie */
