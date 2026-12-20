@@ -49,3 +49,22 @@ test('a budget allocated at 100 percent is not exceeded by rounding',()=>{
   const {run}=app(fixture({1:50,2:50,3:0,4:0}));
   assert.equal(run('managementShares(3,managementRates(S)).reduce((sum,h)=>sum+h[1],0)'),3);
 });
+
+test('archives and ceremony show the archived payout next to the amount reported',()=>{
+  const state=fixture();
+  const {run,cells}=app(state);
+  delete cells.hgForm.dataset.dirty;
+  run('archPr()');
+  state.pd.t=99;
+  // Verify both public archive rendering and the text exported from ceremony prep.
+  assert.match(run('VW.prim()'),/Rapporté 1\s000 Ryo · À verser 250 Ryo/);
+  assert.match(run('cerText({last:0,L:[],P:S.pr})'),/Rapporté 1\s000 Ryo · À verser 250 Ryo/);
+  assert.equal(state.pr[1].ags[0].p,250);
+});
+test('older entries use their archived rate only when the payout was not stored',()=>{
+  const {run}=app();
+  assert.match(run("archivedAgentAmounts({n:'Agent',r:100,p:0},{t:25})"),/À verser 0 Ryo/);
+  assert.match(run("archivedAgentAmounts({n:'Agent',r:100},{t:25})"),/À verser 25 Ryo/);
+  assert.match(run("archivedAgentAmounts({n:'Agent',r:100},{})"),/À verser —/);
+  assert.match(run("archivedAgents({ags:[{n:'<Alice>',r:100,p:25}]})"),/&lt;Alice&gt;/);
+});
