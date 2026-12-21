@@ -289,7 +289,7 @@ prim(){const d=S.pd;
  <h3>Taux des primes de gestion</h3><p class=mu>Chaque taux s’applique au reste après les primes agents. Les montants affichés sont les enveloppes par grade, à répartir entre vous.</p>
  <div class=fr>${managementRates(S).map(([g,p])=>`<label>${G[g]} (%)<input id=hg${g} inputmode=decimal required value="${p.toString().replace('.',',')}"></label>`).join('')}</div>
  <div class=row><button class=pri type=submit>Enregistrer les taux</button><span class=mu id=hgMessage role=status></span></div></form>
- <div class=gr id=ps></div><div class=row style="margin:0 0 1rem"><button class=pri onclick=archPr()>Archiver cette période</button><span class=mu>Remet les montants à zéro, les noms restent.</span></div>
+ <div class=gr id=ps></div><div class=row style="margin:0 0 1rem"><button class=pri onclick=archPr()>Archiver cette période</button><span class=mu>Remet les montants à zéro, les noms restent.</span></div><p class=mu id=archiveMsg role=status></p>
  <div class=pn><h3>Archives</h3><div class=w><table><thead><tr><th>Période<th>Budget<th>Taux<th>Total agents<th>Reste gestion<th>Agents : rapporté / à verser<th>Répartition HG</thead><tbody>
  ${S.pr.slice().reverse().map(p=>`<tr><td>${esc(p.per)}<td>${ry(p.b)}<td>${p.t}%<td>${ry(p.tot)}<td>${ry(p.re)}<td>${archivedAgents(p)}<td>${p.hg.map(h=>`<span class=ch>${h[0]} · ${ry(h[1])}</span>`).join('')}`).join('')}</tbody></table></div></div>`},
 cer(){const d=cerData(),dn=k=>!!S.cp.done[k],f=t=>new Date(t).toLocaleDateString('fr-FR'),all=[...d.L,...d.P],ok=all.filter(x=>dn(x.k)).length,np=d.L.filter(l=>l.ty=='Promotion').length;
@@ -380,8 +380,39 @@ function pdSet(k,v){S.pd[k]=v;pcalc();sv()}
 function pdAg(i,k,v){S.pd.ags[i][k]=k=='r'?+v:v;pcalc();sv()}
 function pdAdd(){S.pd.ags.push({n:'',r:0});save();R()}
 function pdDel(i){S.pd.ags.splice(i,1);save();R()}
-function archPr(){if($('hgForm')?.dataset.dirty){$('hgMessage').textContent='Enregistre les taux avant d’archiver la période.';return}const d=S.pd,c=pc();S.pr.push({ts:Date.now(),per:d.per||'—',b:c.b,t:d.t,tot:c.tot,re:c.re,ags:d.ags.filter(a=>a.n||a.r).map(a=>({n:a.n,r:+a.r||0,p:c.pt(a)})),hg:c.hg,hgRates:Object.fromEntries(c.rates)});
- d.per='';d.ags.forEach(a=>a.r=0);persist();R()}
+const archiveKey='konoha.archive.v1';
+let archiveAttempt=null;
+function archPr(){
+ if($('hgForm')?.dataset.dirty){$('hgMessage').textContent='Enregistre les taux avant d’archiver la période.';return}
+ if(busy||dirty){$('archiveMsg').textContent='Attends que les primes soient synchronisées, puis réessaie.';if(dirty&&!busy)void flush();return}
+ const d=S.pd,c=pc(),entry={archiveId:uid(),ts:Date.now(),per:d.per||'—',b:c.b,t:d.t,tot:c.tot,re:c.re,
+  ags:d.ags.filter(a=>a.n||a.r).map(a=>({n:a.n,r:+a.r||0,p:c.pt(a)})),hg:c.hg,hgRates:Object.fromEntries(c.rates)};
+ if(mode==='local'){S.pr.push(entry);d.per='';d.ags.forEach(a=>a.r=0);persist();R();return}
+ const prior=archiveAttempt||readStored('sessionStorage',archiveKey);
+ if(!prior&&!d.per.trim()&&!d.ags.some(a=>Number(a.r))){$('archiveMsg').textContent='La période est vide.';return}
+ archiveAttempt=prior?.entry?.archiveId?prior:{entry,pd:clone(d),rates:clone(S.hgRates??null),archives:KonohaSync.archiveKeys(S)};
+ writeStored('sessionStorage',archiveKey,archiveAttempt);
+ void confirmArchive(archiveAttempt);
+}
+async function confirmArchive(intent){
+ const app=$('app');busy=true;app.inert=true;
+ $('archiveMsg').textContent='Vérification et archivage…';
+ try{
+  const result=await KonohaSync.commitArchive(intent,remoteState,async(state,version)=>{
+   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Konoha-Revision':version},body:JSON.stringify(state),signal:AbortSignal.timeout(8000)});
+   if(r.status===409)return false;
+   if(!r.ok||!r.headers.get('X-Konoha-Revision')||(await r.json()).ok!==true)throw new Error('archive write');
+   return true;
+  });
+  S=result.state;baseline=clone(S);cacheShared(S);archiveAttempt=null;writeStored('sessionStorage',archiveKey,null);
+  syncText('Synchronisé');relinkUser();
+  if(me){R();const msg=$('archiveMsg');if(msg)msg.textContent=result.status==='review'
+    ?`Rien n’a été archivé. Modifications détectées : ${result.reasons.join(', ')}. Vérifie les valeurs chargées, puis confirme à nouveau.`
+    :'Période archivée.'}
+ }catch{
+  const msg=$('archiveMsg');if(msg)msg.textContent='Archivage non confirmé. Le brouillon est toujours affiché ; réessaie pour vérifier.';
+ }finally{app.inert=false;busy=false;syncText(syncState)}
+}
 
 /* Préparation cérémonie */
 const lts=l=>{if(l.ts)return l.ts;const m=/(\d+)\/(\d+)\/(\d+)/.exec(l.t||'');return m?new Date(+m[3],m[2]-1,+m[1]).getTime():0};
